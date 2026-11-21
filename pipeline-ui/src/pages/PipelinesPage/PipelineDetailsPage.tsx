@@ -16,7 +16,7 @@ import Breadcrumb from "../../components/common/breadcrumb";
  *  It displays the details of a pipeline and allows the user to edit the pipeline.
  *  It has two modes: view mode and edit mode. In view mode, the user can see the details of the pipeline and start a build. In edit mode, 
  *  the user can edit the name and stages of the pipeline.
- * */ 
+ * */
 
 
 
@@ -29,14 +29,16 @@ export default function PipelineDetailPage() {
   const [isCreateMode, setIsCreateMode] = useState(false);
   const [editablePipeline, setEditablePipeline] = useState<Pipeline | null>(null);
   const [isDeleteVisible, setIsDeleteVisible] = useState(false);
-  const [error, setError] = useState<string[] | null>(null);
+  const [error, setError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const saveOrCreate = isCreateMode ? "Create" : "Save";
 
   async function checkDelete(pipelineId: string) {
     const { status, data } = await pipelineBuildApiInstance.getAllBuilds();
     if (status !== 200) {
-      console.error("Error getting builds");
+      // This will be changed once we implement Go-Microservice.
+      console.error("Error getting builds while checking delete visibility");
       return false;
     }
     return !data.some((build) => build.pipelineId === pipelineId);
@@ -45,16 +47,17 @@ export default function PipelineDetailPage() {
   // Fetch pipeline data on component mount or when the id changes
   useEffect(() => {
     async function fetchData() {
-      setError(null);
+      setError(false);
 
       // If the id is "0", it means we are creating a new pipeline, so we set up a new pipeline object and enter edit mode.
       if (id === "0") {
-        const newPipeline: Pipeline = { 
-          id: crypto.randomUUID(), 
-          name: "New Pipeline", 
+        const newPipeline: Pipeline = {
+          id: crypto.randomUUID(),
+          name: "New Pipeline",
           stages: [
             { id: crypto.randomUUID(), name: "New Stage", scriptType: "bash", command: "", stageOrder: 0 }
-          ] };
+          ]
+        };
         setEditablePipeline(newPipeline);
         setPipeline(newPipeline);
         setIsEditing(true);
@@ -63,17 +66,25 @@ export default function PipelineDetailPage() {
       }
 
       // Otherwise, we fetch the pipeline data from the API.
-      const response = await pipelineApiInstance.getPipelineById(id as string);
-      if (!response || response.status !== 200) {
-        setError(["Pipeline not found"]);
-        navigate("/pipelines");
-        return;
+      try {
+        const resp = await pipelineApiInstance.getPipelineById(id as string);
+        // if not found, show error message popup, else set the pipeline data and check if delete button should be visible
+        if (resp.status === 200) {
+          setPipeline(resp.data);
+          // This will be changed once we implement Go-Microservice.
+          setIsDeleteVisible((await checkDelete(id as string)) as boolean);
+        } else if (resp.status === 404) {
+          console.error("[Error]: operation failed: pipeline with id:" + id + " not found");
+          setErrorMessage("Pipeline with id:" + id + " not found");
+        } else {
+          console.error("[Error]: operation failed: fetching pipeline with id:" + id);
+          setErrorMessage("Failed to fetch pipeline. Please try again later.");
+        }
+      } catch (err) {
+        console.error("[Error]: operation failed: fetching pipeline with id:" + id);
+        setErrorMessage("Failed to fetch pipeline. Please try again later.");
       }
-
-      setPipeline(response.data);
-      setIsDeleteVisible((await checkDelete(id as string)) as boolean);
     }
-
     fetchData();
   }, [id, navigate]);
 
@@ -108,20 +119,20 @@ export default function PipelineDetailPage() {
       const pipelineToSave = {
         name: editablePipeline!.name,
         stages: editablePipeline!.stages.map((stage, i) => ({
-            name: stage.name,
-            scriptType: stage.scriptType,
-            command: stage.command,
-            stageOrder: i,
-          })),
+          name: stage.name,
+          scriptType: stage.scriptType,
+          command: stage.command,
+          stageOrder: i,
+        })),
       } as unknown as Pipeline;
-      
-      const {status, data} = await pipelineApiInstance.createPipeline(pipelineToSave);
+
+      const { status, data } = await pipelineApiInstance.createPipeline(pipelineToSave);
       // TODO: handle error properly
       if (status !== 201 || typeof data.id === "undefined") {
-        setError(data as unknown as string[]);
+        // setError(data as unknown as string[]);
         setIsCreateMode(true);
         setTimeout(() => {
-          setError(null);
+          // setError(null);
         }, 5000);
         return;
       }
