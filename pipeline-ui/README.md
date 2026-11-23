@@ -55,13 +55,13 @@ docker build -t pipeline-ui .
 
 ### Build with `.env.local-e2e` Values
 
-To produce an image that connects to a locally running backend and Keycloak (matching `.env.local-e2e`), run from the **project root**:
+To produce an image that connects to a locally running backend and Keycloak (matching `.env.local-e2e`):
 
 ```bash
-docker compose --env-file ./pipeline-ui/.env.local-e2e build pipeline-ui
+docker build --build-arg ENV_FILE=.env.local-e2e -t pipeline-ui:local-e2e .
 ```
 
-`docker compose` picks up the env file and injects its `VITE_*` variables as build args into the Dockerfile automatically.
+The Dockerfile copies all `.env*` files into the build context and sources the specified file before running `npm run build`, so Vite picks up the variables automatically.
 
 The image exposes port `3000` and serves the built static files via `serve`.
 
