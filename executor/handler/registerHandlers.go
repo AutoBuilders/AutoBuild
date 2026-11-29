@@ -40,4 +40,8 @@ func RegisterHandlers(mux *http.ServeMux, repo *repository.PipelineBuildReposito
 	mux.HandleFunc("GET /api/v1/pipeline/build/{pipelineBuildId}", pipelineBuildHandler.HandleGetPipelineBuild)
 	mux.HandleFunc("GET /api/v1/pipeline/build/{$}", pipelineBuildHandler.HandleGetAllPipelineBuilds)
 	mux.HandleFunc("DELETE /api/v1/pipeline/build/{pipelineBuildId}", pipelineBuildHandler.HandleDeletePipelineBuild)
+
+	stageBuildLogsService := service.NewStageBuildLogsService(repo)
+	stageBuildLogsHandler := NewStageBuildLogsHandler(stageBuildLogsService)
+	mux.HandleFunc("GET /api/v1/stage/build/logs/{stageBuildId}", stageBuildLogsHandler.HandleGetStageBuildLogs)
 }

@@ -1,0 +1,51 @@
+package service
+
+import (
+	"errors"
+	"fmt"
+	"os"
+
+	"github.com/AutoBuilders/AutoBuild/executor/entity"
+	customerror "github.com/AutoBuilders/AutoBuild/executor/error"
+	"github.com/AutoBuilders/AutoBuild/executor/repository"
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+)
+
+type StageBuildLogsService struct {
+	db *repository.PipelineBuildRepository
+}
+
+func NewStageBuildLogsService(db *repository.PipelineBuildRepository) *StageBuildLogsService {
+	return &StageBuildLogsService{db: db}
+}
+
+func (s *StageBuildLogsService) GetStageBuildLogs(id uuid.UUID) (map[string]string, error) {
+	sb, err := s.db.FindStageBuildByID(id)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, customerror.NewNotFoundError("StageBuild with id " + id.String() + " not found")
+		}
+		return nil, errors.New("unexpected error finding StageBuild with id " + id.String())
+	}
+
+	logs, err := readLogFile(sb)
+	if err != nil {
+		return nil, err
+	}
+
+	return map[string]string{"log": logs}, nil
+}
+
+func readLogFile(sb entity.StageBuild) (string, error) {
+	if sb.LogPath == "" {
+		return "", errors.New("no log path set for StageBuild " + sb.ID.String())
+	}
+
+	data, err := os.ReadFile(sb.LogPath)
+	if err != nil {
+		return "", fmt.Errorf("failed to read log file for StageBuild %s: %w", sb.ID.String(), err)
+	}
+
+	return string(data), nil
+}

@@ -56,3 +56,9 @@ func (r *PipelineBuildRepository) FindAll() ([]entity.PipelineBuild, error) {
 func (r *PipelineBuildRepository) Delete(id uuid.UUID) error {
 	return r.db.Delete(&entity.PipelineBuild{}, "id = ?", id).Error
 }
+
+func (r *PipelineBuildRepository) FindStageBuildByID(id uuid.UUID) (entity.StageBuild, error) {
+	var sb entity.StageBuild
+	err := r.db.First(&sb, "id = ?", id).Error
+	return sb, err
+}
