@@ -10,6 +10,8 @@ import (
 	"github.com/AutoBuilders/AutoBuild/executor/service"
 )
 
+// TODO: It should be only available for local profiles as this payload should be read from message queue
+
 type PipelineBuildExecutorService interface {
 	StartBuild(buildCtx context.Context, pipelineDTO dto.PipelineDTO) (dto.PipelineBuildDTO, bool)
 }

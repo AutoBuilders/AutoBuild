@@ -44,13 +44,17 @@ func (dr *DaggerRunner) StartBuild(buildCtx context.Context, pipelineDTO dto.Pip
 		}
 
 		scriptPath := fmt.Sprintf("/tmp/script_%s.sh", stage.Name)
-		container = container.WithNewFile(scriptPath, stage.Command, dagger.ContainerWithNewFileOpts{
+		stageContainer := container.WithNewFile(scriptPath, stage.Command, dagger.ContainerWithNewFileOpts{
 			Permissions: 0755,
-		}).WithExec([]string{"sh", scriptPath})
+		}).WithExec([]string{"sh", scriptPath}, dagger.ContainerWithExecOpts{
+			Expect: dagger.ReturnTypeAny,
+		})
 
-		stdout, stdoutErr := container.Stdout(buildCtx)
-		stderr, stderrErr := container.Stderr(buildCtx)
+		stdout, _ := stageContainer.Stdout(buildCtx)
+		stderr, _ := stageContainer.Stderr(buildCtx)
+		exitCode, exitErr := stageContainer.ExitCode(buildCtx)
 
+		// TODO: abstract it behind a log store which for local will be simply file
 		logFile, fileErr := os.Create(stageBuild.LogPath)
 		if fileErr == nil {
 			if stdout != "" {
@@ -62,7 +66,8 @@ func (dr *DaggerRunner) StartBuild(buildCtx context.Context, pipelineDTO dto.Pip
 			logFile.Close()
 		}
 
-		if stdoutErr != nil || stderrErr != nil {
+		stageFailed := exitErr != nil || exitCode != 0
+		if stageFailed {
 			anyStageBuildFailed = true
 			stageBuild.CurrentState = dto.StageFailed
 			notify(pipelineBuildDTO)
