@@ -3,14 +3,18 @@
 #
 FROM node:22-alpine AS build
 WORKDIR /app
-COPY package*.json ./
+RUN apk add --no-cache openjdk17-jre-headless
+COPY pipeline-ui/package*.json ./
 RUN npm ci
-COPY src ./src
-COPY public ./public
-COPY index.html .
-COPY vite.config.ts .
-COPY tsconfig*.json ./
-COPY tailwind.config.js postcss.config.js ./
+COPY pipeline-ui/src ./src
+COPY pipeline-ui/public ./public
+COPY pipeline-ui/index.html .
+COPY pipeline-ui/vite.config.ts .
+COPY pipeline-ui/tsconfig*.json ./
+COPY pipeline-ui/tailwind.config.js pipeline-ui/postcss.config.js ./
+COPY pipeline-ui/openapitools.json .
+COPY apis/openapi-spec /apis/openapi-spec
+RUN npm run generate:client-code
 ARG VITE_API_BASE_URL=http://pipeline-app:8080/api/v1
 ARG VITE_IDP=keycloak
 ARG VITE_KC_URL=http://auth-service:8080

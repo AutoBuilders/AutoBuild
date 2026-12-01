@@ -255,6 +255,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Stage"
+      required:
+      - id
+      - name
+      - stages
     PipelineBuild:
       type: object
       properties:
@@ -275,6 +279,16 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StageBuild"
+        startedAt:
+          type: string
+          format: date-time
+      required:
+      - currentState
+      - id
+      - pipelineId
+      - pipelineName
+      - stageBuilds
+      - startedAt
     PipelineExecuteRequest:
       type: object
       properties:
