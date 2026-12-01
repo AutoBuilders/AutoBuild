@@ -7,8 +7,7 @@ import NavBar from "../../components/common/navBar";
 import { useNavigate } from "react-router-dom";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "../../components/ui/table";
 import Breadcrumb from "../../components/common/breadcrumb";
-import ErrorDialog from "../../components/common/errorDialogComponent";
-import { set } from "date-fns";
+import { ERROR_MAP } from "../../lib/error";
 
 /**
  * This page includes the Pipelines List page.
@@ -19,8 +18,6 @@ export default function PipelinePage() {
 
   const [search, setSearch] = useState("");
   const [data, setData] = useState<Pipeline[]>([]);
-  const [error, setError] = useState(false)
-  const [errorMessage, setErrorMessage] = useState("");
 
   const filtered = data.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase()),
@@ -28,22 +25,15 @@ export default function PipelinePage() {
 
   const navigate = useNavigate();
 
-  // TODO: check call is happening twice
   useEffect(() => {
     async function fetchData() {
-      const { status, data, } = await pipelineApiInstance.getAllPipelines();
-
-      if (status == 200) {
-        console.error("[Error]: operation failed: fetching pipelines");
-        console.error(data);
-        setErrorMessage("Failed to fetch pipelines. Please try again later.");
-        setError(true);
+      try {
+        const { data } = await pipelineApiInstance.getAllPipelines();
+        setData(data);
+      } catch (err) {
+        // error handled by axios interceptor
+        console.error("[ERROR]:", ERROR_MAP.ERROR_FETCH_PIPELINES.title, err);
       }
-      // setError(true);
-      // setErrorMessage("Just Testing Error Dialog");
-
-      const pipelines = data;
-      setData(pipelines);
     }
     fetchData();
   }, []);
@@ -55,13 +45,6 @@ export default function PipelinePage() {
   return (
     <>
       <NavBar></NavBar>
-      {/* Error dialog — opens automatically when not logged in */}
-      <ErrorDialog
-        open={error}
-        onOpenChange={setError}
-        title="Something went wrong"
-        message={errorMessage}
-      />
       <div className="min-h-screen flex justify-center">
         <div className="w-full max-w-[80%] p-20 text-center">
           <Breadcrumb crumbs={[{ label: "Home", route: "/" }, { label: "Pipelines" }]} />

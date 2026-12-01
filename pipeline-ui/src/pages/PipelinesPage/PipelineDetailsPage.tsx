@@ -10,6 +10,7 @@ import { pipelineApiInstance, pipelineBuildApiInstance } from "../../services/pi
 import { Play, Pencil } from "lucide-react";
 import NavBar from "../../components/common/navBar";
 import Breadcrumb from "../../components/common/breadcrumb";
+import { ERROR_MAP } from "../../lib/error";
 
 /**
  *  This page includes the Pipeline Details page.
@@ -29,25 +30,20 @@ export default function PipelineDetailPage() {
   const [isCreateMode, setIsCreateMode] = useState(false);
   const [editablePipeline, setEditablePipeline] = useState<Pipeline | null>(null);
   const [isDeleteVisible, setIsDeleteVisible] = useState(false);
-  const [error, setError] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
 
   const saveOrCreate = isCreateMode ? "Create" : "Save";
 
   async function checkDelete(pipelineId: string) {
-    const { status, data } = await pipelineBuildApiInstance.getAllBuilds();
-    if (status !== 200) {
-      // This will be changed once we implement Go-Microservice.
-      console.error("Error getting builds while checking delete visibility");
+    try {
+      const { data } = await pipelineBuildApiInstance.getAllBuilds();
+      return !data.some((build) => build.pipelineId === pipelineId);
+    } catch {
       return false;
-    }
-    return !data.some((build) => build.pipelineId === pipelineId);
-  }
+    }  }
 
   // Fetch pipeline data on component mount or when the id changes
   useEffect(() => {
     async function fetchData() {
-      setError(false);
 
       // If the id is "0", it means we are creating a new pipeline, so we set up a new pipeline object and enter edit mode.
       if (id === "0") {
@@ -67,22 +63,14 @@ export default function PipelineDetailPage() {
 
       // Otherwise, we fetch the pipeline data from the API.
       try {
-        const resp = await pipelineApiInstance.getPipelineById(id as string);
-        // if not found, show error message popup, else set the pipeline data and check if delete button should be visible
-        if (resp.status === 200) {
-          setPipeline(resp.data);
-          // This will be changed once we implement Go-Microservice.
-          setIsDeleteVisible((await checkDelete(id as string)) as boolean);
-        } else if (resp.status === 404) {
-          console.error("[Error]: operation failed: pipeline with id:" + id + " not found");
-          setErrorMessage("Pipeline with id:" + id + " not found");
-        } else {
-          console.error("[Error]: operation failed: fetching pipeline with id:" + id);
-          setErrorMessage("Failed to fetch pipeline. Please try again later.");
-        }
+        const { data } = await pipelineApiInstance.getPipelineById(id as string);
+        setPipeline(data);
+        // This will be changed once we implement Go-Microservice.
+        setIsDeleteVisible((await checkDelete(id as string)) as boolean);
       } catch (err) {
-        console.error("[Error]: operation failed: fetching pipeline with id:" + id);
-        setErrorMessage("Failed to fetch pipeline. Please try again later.");
+        // error handled by axios interceptor but we can log it here for debugging purposes
+        console.error("[ERROR]:", ERROR_MAP.ERROR_FETCHING_PIPELINE.title, { id }, err);
+        navigate("/pipelines");
       }
     }
     fetchData();
@@ -107,9 +95,13 @@ export default function PipelineDetailPage() {
 
   // Handler for the "Delete" button click
   async function handleDelete() {
-    const { status } = await pipelineApiInstance.deletePipeline(id as string);
-    // TODO : handle error properly
-    if (status === 204) navigate("/pipelines");
+    try {
+      await pipelineApiInstance.deletePipeline(id as string);
+      navigate("/pipelines");
+    } catch (err) {
+      // error handled by axios interceptor
+      console.error("[ERROR]:", ERROR_MAP.ERROR_DELETING_PIPELINE.title, { id }, err);
+    }
   }
 
   // Save changes and exit edit mode
@@ -126,19 +118,15 @@ export default function PipelineDetailPage() {
         })),
       } as unknown as Pipeline;
 
-      const { status, data } = await pipelineApiInstance.createPipeline(pipelineToSave);
-      // TODO: handle error properly
-      if (status !== 201 || typeof data.id === "undefined") {
-        // setError(data as unknown as string[]);
+      try {
+        const { data } = await pipelineApiInstance.createPipeline(pipelineToSave);
+        setIsEditing(false);
+        navigate(`/pipelines/${data.id}`);
+      } catch (err) {
+        // error handled by axios interceptor
+        console.error("[ERROR]:", ERROR_MAP.ERROR_CREATING_PIPELINE.title, err);
         setIsCreateMode(true);
-        setTimeout(() => {
-          // setError(null);
-        }, 5000);
-        return;
       }
-      setIsEditing(false);
-      navigate(`/pipelines/${data.id}`);
-      return;
     }
   }
 
@@ -155,12 +143,13 @@ export default function PipelineDetailPage() {
 
   // Handler for the "Run Now" button click
   async function handleStartBuild() {
-    const { status, data } = await pipelineApiInstance.executePipeline({ pipelineId: id as string });
-    if (status !== 202) {
-      console.error("Error starting build");
-      return;
+    try {
+      const { data } = await pipelineApiInstance.executePipeline({ pipelineId: id as string });
+      navigate(`/builds/${data.id}`);
+    } catch (err) {
+      // error handled by axios interceptor
+      console.error("[ERROR]:", ERROR_MAP.ERROR_RUNNING_PIPELINE.title, { id }, err);
     }
-    navigate(`/builds/${data.id}`);
   }
 
   const activePipeline = isEditing ? editablePipeline! : pipeline;
@@ -169,13 +158,6 @@ export default function PipelineDetailPage() {
     <>
       <NavBar />
       <div className="min-h-screen bg-[#F5F5F5] px-16 py-10 pb-24">
-
-        {/* Error banner */}
-        {error && (
-          <div className="mb-6 px-4 py-3 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm">
-            {`Error: ${error}`}
-          </div>
-        )}
 
         {/* Back link / editing badge */}
         {isEditing ? (

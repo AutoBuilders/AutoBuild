@@ -1,5 +1,7 @@
 import axios from "axios";
 import { idp } from "../config/authConfig";
+import { useErrorStore } from "../store/errorStore";
+import { getError } from "../lib/error";
 
 const axiosInstance = axios.create();
 
@@ -11,5 +13,33 @@ axiosInstance.interceptors.request.use((config) => {
   }
   return config;
 });
+
+const STATUS_ERROR_KEY: Record<number, string> = {
+  401: "UNAUTHORIZED",
+  408: "REQUEST_TIMEOUT",
+  440: "SESSION_EXPIRED",
+  503: "NETWORK_ERROR",
+};
+
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status: number | undefined = error.response?.status;
+    const serverMessage: string | undefined = error.response?.data?.message;
+
+    const errorKey = !error.response ? "NETWORK_ERROR" : (status ? STATUS_ERROR_KEY[status] ?? "UNKNOWN_ERROR" : "UNKNOWN_ERROR");
+    const base = getError(errorKey);
+
+    console.error("[ERROR]: axios interceptor:", serverMessage ?? error.message);
+
+    useErrorStore.getState().setError({
+      title: base.title,
+      message: serverMessage ?? base.message,
+      code: status ?? base.code,
+    });
+
+    return Promise.reject(error);
+  }
+);
 
 export default axiosInstance;

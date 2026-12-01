@@ -9,6 +9,7 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from ".
 import { pipelineBuildApiInstance } from "../../services/pipelines.api";
 import type { PipelineBuild } from "../../gen";
 import { PipelineBuildCurrentStateEnum } from "../../gen";
+import { ERROR_MAP } from "../../lib/error";
 
 /**
  * This page includes the Builds List page.
@@ -24,14 +25,12 @@ export default function BuildsListPage() {
 
   useEffect(() => {
     async function fetchData() {
-      const { status, data } = await pipelineBuildApiInstance.getAllBuilds();
-
-      // TODO: handle error properly
-      if (status !== 200) {
-        console.error("Error getting builds");
+      try {
+        const { data } = await pipelineBuildApiInstance.getAllBuilds();
+        setBuilds(data);
+      } catch (err) {
+        console.error("[ERROR]:", ERROR_MAP.ERROR_FETCHING_BUILDS.title, err);
       }
-
-      setBuilds(data);
     }
     fetchData();
   }, []);
