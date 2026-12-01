@@ -1,11 +1,10 @@
-# Run backend containers
+# Run containers
 
 ## Full stack (app + UI)
 
 From project root, build and start the full application stack — backend, database, Keycloak, feature flags, and the UI:
 ```bash
-docker build -t pipeline-app .
-docker compose --env-file .env.local up -d
+docker compose --env-file .env.local up --build -d
 ```
 
 This spins up all services defined in `docker-compose.yml` including `pipeline-ui` (served at http://localhost:3000).
@@ -14,12 +13,11 @@ This spins up all services defined in `docker-compose.yml` including `pipeline-u
 
 Starts the app stack together with the full monitoring stack (Grafana, Loki, Prometheus, Alloy). All services start in dependency order automatically:
 ```bash
-docker build -t pipeline-app .
 docker compose --env-file .env.local \
   -f docker-compose.yml \
   -f monitoring/docker-compose-monitoring.yml \
   -f monitoring/docker-compose-monitoring-integration.yml \
-  up -d
+  up --build -d
 ```
 
 Monitoring UIs available at:

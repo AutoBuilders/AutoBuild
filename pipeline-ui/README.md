@@ -41,40 +41,6 @@ VITE_KC_REALM=SpringBootRealm
 VITE_KC_CLIENTID=pipeline-app
 ```
 
-## Docker Image
-
-The UI is packaged as a Docker image using a two-stage build (Node 22 build → `serve` runtime).
-
-### Default Build
-
-Builds with the production defaults baked into the [Dockerfile](Dockerfile):
-
-```bash
-docker build -t pipeline-ui .
-```
-
-### Build with `.env.local-e2e` Values
-
-To produce an image that connects to a locally running backend and Keycloak (matching `.env.local-e2e`):
-
-```bash
-docker build --build-arg ENV_FILE=.env.local-e2e -t pipeline-ui:local-e2e .
-```
-
-The Dockerfile copies all `.env*` files into the build context and sources the specified file before running `npm run build`, so Vite picks up the variables automatically.
-
-The image exposes port `3000` and serves the built static files via `serve`.
-
-### Build Args
-
-| Arg | Default | Description |
-|---|---|---|
-| `VITE_API_BASE_URL` | `http://pipeline-app:8080/api/v1` | Backend API base URL |
-| `VITE_IDP` | `keycloak` | Identity provider |
-| `VITE_KC_URL` | `http://auth-service:8080` | Keycloak base URL |
-| `VITE_KC_REALM` | `SpringBootRealm` | Keycloak realm |
-| `VITE_KC_CLIENTID` | `pipeline-app` | Keycloak client ID |
-
 ## ESLint
 
 For type-aware lint rules in production applications, update `eslint.config.js` to extend `tseslint.configs.recommendedTypeChecked` and set `parserOptions.project`:
