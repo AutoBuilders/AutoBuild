@@ -28,19 +28,6 @@ npm install
 | `.env.local-e2e` | `local-e2e` | Local end-to-end testing against a locally running backend and Keycloak |
 | `.env.local-with-mock` | `local-with-mock` | Local development with a mocked OpenAPI server (no real backend) |
 
-### `.env.local-e2e`
-
-Used when running `npm run local-e2e`. Points to localhost backend and Keycloak:
-
-```
-VITE_ENV=local-e2e
-VITE_API_BASE_URL=http://localhost:8080/api/v1
-VITE_IDP=keycloak
-VITE_KC_URL=http://localhost:8180
-VITE_KC_REALM=SpringBootRealm
-VITE_KC_CLIENTID=pipeline-app
-```
-
 ## ESLint
 
 For type-aware lint rules in production applications, update `eslint.config.js` to extend `tseslint.configs.recommendedTypeChecked` and set `parserOptions.project`:

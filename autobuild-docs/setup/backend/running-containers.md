@@ -11,7 +11,7 @@ This spins up all services defined in `docker-compose.yml` including `pipeline-u
 
 ## App stack + monitoring
 
-Starts the app stack together with the full monitoring stack (Grafana, Loki, Prometheus, Alloy). All services start in dependency order automatically:
+Runs the full stack (as above) and adds the monitoring stack (Grafana, Loki, Prometheus, Alloy) on top of it:
 ```bash
 docker compose --env-file .env.local \
   -f docker-compose.yml \
