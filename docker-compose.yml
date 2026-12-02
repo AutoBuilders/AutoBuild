@@ -9,6 +9,8 @@ networks:
 services:
   mysql-db:
     image: mysql:8.0
+    profiles:
+      - full
     container_name: mysql-db
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
@@ -28,6 +30,8 @@ services:
       retries: 10
   auth-service:
     image: quay.io/keycloak/keycloak:26.2.5
+    profiles:
+      - full
     container_name: auth-service
     environment:
       KEYCLOAK_ADMIN: admin
@@ -59,6 +63,8 @@ services:
         condition: service_healthy
   flagd:
     image: ghcr.io/open-feature/flagd:latest
+    profiles:
+      - full
     container_name: flagd
     command: start --uri file:./etc/flagd/feature-flags.json
     volumes:
@@ -71,6 +77,8 @@ services:
     build:
       context: .
       dockerfile: pipeline/Dockerfile
+    profiles:
+      - full
     image: pipeline-app
     container_name: pipeline-app
     environment:
@@ -96,6 +104,18 @@ services:
         condition: service_healthy
       flagd:
         condition: service_started
+  mock-api:
+    image: stoplight/prism:5
+    profiles:
+      - mock
+    command: mock /spec/pipeline-service.yaml -h 0.0.0.0 --dynamic --multiprocess=false
+    volumes:
+      - ./apis/openapi-spec/pipeline-service.yaml:/spec/pipeline-service.yaml
+    ports:
+      - "4010:4010"
+    networks:
+      - app
+
   pipeline-ui:
     build:
       context: .
@@ -106,11 +126,41 @@ services:
         VITE_KC_URL: http://auth-service:8080
         VITE_KC_REALM: SpringBootRealm
         VITE_KC_CLIENTID: pipeline-app
+    profiles:
+      - full
     image: pipeline-ui
     ports:
-      - "3000:3000"
+      - "3001:3000"
     networks:
       - app
     depends_on:
       pipeline-app:
         condition: service_started
+
+  pipeline-ui-mock:
+    build:
+      context: .
+      dockerfile: pipeline-ui/Dockerfile
+      args:
+        ENV_FILE: .env.local-with-mock
+    profiles:
+      - mock
+    ports:
+      - "3001:3000"
+    networks:
+      - app
+    depends_on:
+      - mock-api
+
+  pipeline-ui-e2e:
+    build:
+      context: .
+      dockerfile: pipeline-ui/Dockerfile
+      args:
+        ENV_FILE: .env.local-e2e
+    profiles:
+      - e2e
+    ports:
+      - "3001:3000"
+    networks:
+      - app
