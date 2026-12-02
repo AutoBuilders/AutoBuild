@@ -46,6 +46,7 @@ axiosInstance.interceptors.response.use(
       code: status ?? base.code,
     });
 
+    // Reject the promise to allow further error handling if needed
     return Promise.reject(error);
   }
 );
