@@ -54,3 +54,22 @@ jobs:
         env:
           WORKSPACE_DIR: ${{ github.workspace }}
         run: bazel test //pipeline-ui:unit_test --test_output=all
+
+  smoke-tests:
+    runs-on: ubuntu-latest
+    needs: [pipeline-service-validation, pipeline-ui-validation]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start containers
+        run: |
+          docker compose --env-file .env.local up --build --wait
+
+      # TODO: include the happy trivial paths from e2e specs here
+      - name: Check pipeline service's health
+        run: |
+          curl -f http://localhost:8080/actuator/health || exit 1
+
+      - name: Check pipeline ui's health
+        run: |
+          curl -f http://localhost:3000/
