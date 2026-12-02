@@ -25,6 +25,15 @@ Monitoring UIs available at:
 - Alloy: http://localhost:12345
 - Prometheus: http://localhost:9090
 
+## UI with mock API (no backend)
+
+Runs only the UI and a Prism mock server — no database, Keycloak, or backend required:
+```bash
+docker compose -f docker-compose-mock.yml up --build -d
+```
+
+The UI is served at http://localhost:3000. API calls are handled by the Prism mock at http://localhost:4010, driven by the OpenAPI spec. Authentication uses a local mock user instead of Keycloak.
+
 ## Stopping
 
 ```bash
