@@ -246,10 +246,6 @@ components:
   schemas:
     Pipeline:
       type: object
-      required:
-      - id
-      - name
-      - stages
       properties:
         id:
           type: string
@@ -259,15 +255,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Stage"
-    PipelineBuild:
-      type: object
       required:
       - id
-      - pipelineId
-      - pipelineName
-      - currentState
-      - stageBuilds
-      - startedAt
+      - name
+      - stages
+    PipelineBuild:
+      type: object
       properties:
         currentState:
           type: string
@@ -282,13 +275,20 @@ components:
           type: string
         pipelineName:
           type: string
-        startedAt:
-          type: string
-          format: date-time
         stageBuilds:
           type: array
           items:
             $ref: "#/components/schemas/StageBuild"
+        startedAt:
+          type: string
+          format: date-time
+      required:
+      - currentState
+      - id
+      - pipelineId
+      - pipelineName
+      - stageBuilds
+      - startedAt
     PipelineExecuteRequest:
       type: object
       properties:
@@ -299,10 +299,6 @@ components:
       - pipelineId
     Stage:
       type: object
-      required:
-      - id
-      - name
-      - scriptType
       properties:
         command:
           type: string
@@ -317,12 +313,6 @@ components:
           format: int32
     StageBuild:
       type: object
-      required:
-      - id
-      - stageId
-      - stageName
-      - currentState
-      - stageOrder
       properties:
         currentState:
           type: string
