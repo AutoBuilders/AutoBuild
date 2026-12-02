@@ -31,7 +31,7 @@ export default function PipelinePage() {
         const { data } = await pipelineApiInstance.getAllPipelines();
         setData(data);
       } catch (err) {
-        // error handled by axios interceptor
+        // error handled by axios interceptor but log the error for debugging purposes
         console.error("[ERROR]:", ERROR_MAP.ERROR_FETCH_PIPELINES.title, err);
       }
     }
@@ -75,6 +75,7 @@ export default function PipelinePage() {
               <TableBody>
                 {filtered.map((p) => (
                   <TableRow
+                    key={p.id}
                     onClick={() => {
                       navigate(`/pipelines/${p.id}`);
                     }}

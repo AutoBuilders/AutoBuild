@@ -33,13 +33,16 @@ export default function PipelineDetailPage() {
 
   const saveOrCreate = isCreateMode ? "Create" : "Save";
 
+  // this logic will be changed once we implement the executor microservice.
+  // only time the button will be hidden is when the pipeline is runnning.
   async function checkDelete(pipelineId: string) {
     try {
       const { data } = await pipelineBuildApiInstance.getAllBuilds();
       return !data.some((build) => build.pipelineId === pipelineId);
     } catch {
       return false;
-    }  }
+    }
+  }
 
   // Fetch pipeline data on component mount or when the id changes
   useEffect(() => {
@@ -106,6 +109,8 @@ export default function PipelineDetailPage() {
 
   // Save changes and exit edit mode
   async function handleSave() {
+    // no updating logic yet, that will change once we implement the segragation of the execuutor microservice.
+    // For now, we will just create a new pipeline if we are in create mode.
     if (isCreateMode) {
       setIsCreateMode(false);
       const pipelineToSave = {
@@ -123,7 +128,7 @@ export default function PipelineDetailPage() {
         setIsEditing(false);
         navigate(`/pipelines/${data.id}`);
       } catch (err) {
-        // error handled by axios interceptor
+        // error handled by axios interceptor, but we can log it here for debugging purposes
         console.error("[ERROR]:", ERROR_MAP.ERROR_CREATING_PIPELINE.title, err);
         setIsCreateMode(true);
       }

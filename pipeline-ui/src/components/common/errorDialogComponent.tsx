@@ -11,7 +11,10 @@ import {
 import { useErrorStore } from "../../store/errorStore";
 
 export default function ErrorDialog() {
+    // Get the error state and action from the error store
+    // action is optional and can be null if no action is provided, if null no button is shown
     const error = useErrorStore((state) => state.error);
+    const action = useErrorStore((state) => state.action);
     const clearError = useErrorStore((state) => state.clearError);
 
     return (
@@ -27,6 +30,14 @@ export default function ErrorDialog() {
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
+                    {action && (
+                        <button
+                            className="px-4 py-1.5 text-sm font-medium rounded-md bg-white text-[#18181b] border border-[#e4e4e7] hover:bg-[#f4f4f5] transition-colors"
+                            onClick={() => { action.onAction(); clearError(); }}
+                        >
+                            {action.label}
+                        </button>
+                    )}
                     <DialogClose asChild>
                         <button
                             className="px-4 py-1.5 text-sm font-medium rounded-md bg-[#18181b] text-white hover:bg-[#27272a] transition-colors"

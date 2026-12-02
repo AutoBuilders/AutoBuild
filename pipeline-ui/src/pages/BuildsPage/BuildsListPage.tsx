@@ -29,6 +29,7 @@ export default function BuildsListPage() {
         const { data } = await pipelineBuildApiInstance.getAllBuilds();
         setBuilds(data);
       } catch (err) {
+        // error handled by axios interceptor, but log the error for debugging purposes
         console.error("[ERROR]:", ERROR_MAP.ERROR_FETCHING_BUILDS.title, err);
       }
     }

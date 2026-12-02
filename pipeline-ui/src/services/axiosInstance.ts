@@ -21,6 +21,13 @@ const STATUS_ERROR_KEY: Record<number, string> = {
   503: "NETWORK_ERROR",
 };
 
+/**
+ * Axios response interceptor to handle errors globally.
+ * Will set the error state in the error store based on the response status code or network error.
+ * If the error is not recognized, it will default to "UNKNOWN_ERROR".
+ * The error store will contain the title, message, and code for the error.
+ * The error message from the server will be used if available; otherwise, a default message will be used.
+ */
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -30,6 +37,7 @@ axiosInstance.interceptors.response.use(
     const errorKey = !error.response ? "NETWORK_ERROR" : (status ? STATUS_ERROR_KEY[status] ?? "UNKNOWN_ERROR" : "UNKNOWN_ERROR");
     const base = getError(errorKey);
 
+    // This is duplicated for now to have the error message from the backend.
     console.error("[ERROR]: axios interceptor:", serverMessage ?? error.message);
 
     useErrorStore.getState().setError({

@@ -17,7 +17,6 @@ export default function BuildsRunningPage() {
   const navigate = useNavigate();
   const [build, setBuild] = useState<PipelineBuild | null>(null);
   const [selectedStageId, setSelectedStageId] = useState<string>("");
-  const [isDeleteVisible, setIsDeleteVisible] = useState(false);
   const [buildLogs, setBuildLogs] = useState<string>("");
 
   // Fetch initial build and set the first stage as selected
@@ -33,14 +32,14 @@ export default function BuildsRunningPage() {
           setSelectedStageId(data.stageBuilds[0].id as string);
         }
       } catch (err) {
-        // error handled by axios interceptor
+        // error handled by axios interceptor, but log the error for debugging purposes
         console.error("[ERROR]:", ERROR_MAP.ERROR_FETCHING_BUILD.title, { buildId }, err);
         navigate("/builds");
       }
     }
 
     load();
-  }, [id]);
+  }, [id, navigate]);
 
 
   // Fetch logs for selected stage, polling if not final
@@ -120,7 +119,6 @@ export default function BuildsRunningPage() {
 
       if (parsed.currentState !== PipelineBuildCurrentStateEnum.Running) {
         es.close();
-        setIsDeleteVisible(true);
       }
     };
 
@@ -140,9 +138,7 @@ export default function BuildsRunningPage() {
     </div>
   );
 
-  if (isDeleteVisible === false && build.currentState !== PipelineBuildCurrentStateEnum.Running) {
-    setIsDeleteVisible(true);
-  }
+  const isDeleteVisible = build.currentState !== PipelineBuildCurrentStateEnum.Running;
 
   // The currently running/failed stage name for the banner
   const activeStageName =
