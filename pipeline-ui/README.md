@@ -9,8 +9,11 @@ React + TypeScript + Vite frontend for the AutoBuild pipeline service.
 
 ## Getting Started
 
+> **Prerequisite:** Java must be installed — the API client generator (`openapi-generator-cli`) requires a JVM to run.
+
 ```bash
 npm install
+npm run generate:clean-client-code
 ```
 
 ## Running Locally
