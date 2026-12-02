@@ -16,7 +16,8 @@
     "test:coverage-pipeline": "vitest run --coverage --no-color",
     "generate:clean": "rm -rf ./src/gen",
     "generate:client-code": "openapi-generator-cli generate",
-    "generate:clean-client-code": "npm run generate:clean && npm run generate:client-code"
+    "generate:add-ts-nocheck": "find src/gen -name '*.ts' | xargs sed -i'' -e '1s|^|// @ts-nocheck\\n|'",
+    "generate:clean-client-code": "npm run generate:clean && npm run generate:client-code && npm run generate:add-ts-nocheck"
   },
   "dependencies": {
     "@radix-ui/react-navigation-menu": "^1.2.14",

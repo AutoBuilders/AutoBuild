@@ -14,7 +14,7 @@ COPY pipeline-ui/tsconfig*.json ./
 COPY pipeline-ui/tailwind.config.js pipeline-ui/postcss.config.js ./
 COPY pipeline-ui/openapitools.json .
 COPY apis/openapi-spec /apis/openapi-spec
-RUN npm run generate:client-code
+RUN npm run generate:client-code && npm run generate:add-ts-nocheck
 # Copy all env files so they are available as an optional override.
 # Pass --build-arg ENV_FILE=.env.local-e2e to use a specific env file;
 # omit it to fall back to the defaults below.
