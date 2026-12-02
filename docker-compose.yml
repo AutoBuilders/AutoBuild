@@ -13,10 +13,10 @@ services:
       - full
     container_name: mysql-db
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-}
       MYSQL_DATABASE: pipeline
-      MYSQL_USER: ${DB_USERNAME}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_USER: ${DB_USERNAME:-}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-}
     ports:
       - "3306:3306"
     volumes:
@@ -36,10 +36,10 @@ services:
     environment:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
-      KC_DB: ${DB}
-      KC_DB_URL: ${DB_URL}
-      KC_DB_USERNAME: ${DB_USERNAME}
-      KC_DB_PASSWORD: ${DB_PASSWORD}
+      KC_DB: ${DB:-}
+      KC_DB_URL: ${DB_URL:-}
+      KC_DB_USERNAME: ${DB_USERNAME:-}
+      KC_DB_PASSWORD: ${DB_PASSWORD:-}
       KC_HOSTNAME: http://localhost:8180
       KC_HOSTNAME_STRICT: false
       KC_HEALTH_ENABLED: true
@@ -83,9 +83,9 @@ services:
     container_name: pipeline-app
     environment:
       SPRING_PROFILES_ACTIVE: demo
-      DB_URL: ${DB_URL}
-      DB_USER: ${DB_USERNAME}
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_URL: ${DB_URL:-}
+      DB_USER: ${DB_USERNAME:-}
+      DB_PASSWORD: ${DB_PASSWORD:-}
       AUTH_HOST: auth-service
       AUTH_PORT: 8080
       OTEL_SERVICE_NAME: pipeline-app
@@ -121,9 +121,9 @@ services:
       context: .
       dockerfile: pipeline-ui/Dockerfile
       args:
-        VITE_API_BASE_URL: http://pipeline-app:8080/api/v1
+        VITE_API_BASE_URL: http://localhost:8080/api/v1
         VITE_IDP: keycloak
-        VITE_KC_URL: http://auth-service:8080
+        VITE_KC_URL: http://localhost:8180
         VITE_KC_REALM: SpringBootRealm
         VITE_KC_CLIENTID: pipeline-app
     profiles:
@@ -151,16 +151,3 @@ services:
       - app
     depends_on:
       - mock-api
-
-  pipeline-ui-e2e:
-    build:
-      context: .
-      dockerfile: pipeline-ui/Dockerfile
-      args:
-        ENV_FILE: .env.local-e2e
-    profiles:
-      - e2e
-    ports:
-      - "3001:3000"
-    networks:
-      - app
