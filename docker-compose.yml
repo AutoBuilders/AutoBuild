@@ -1,3 +1,5 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+
 volumes:
   mysql_data:
   pipeline_scripts:
@@ -84,6 +86,13 @@ services:
       FEATURE_PROVIDER_URI: http://flagd:8016
     ports:
       - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
     volumes:
       - pipeline_scripts:/app/pipeline_scripts
       - pipeline_build_logs:/app/pipeline_build_logs
@@ -113,4 +122,4 @@ services:
       - app
     depends_on:
       pipeline-app:
-        condition: service_started
+        condition: service_healthy
