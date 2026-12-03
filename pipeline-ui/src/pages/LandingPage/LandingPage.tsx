@@ -5,7 +5,7 @@ import { idp } from "../../config/authConfig";
 import type { UserInfo } from "../../types/user.types";
 import Breadcrumb from "../../components/common/breadcrumb";
 import Tile from "../../components/common/tile";
-// import ErrorDialog from "../../components/common/errorDialogComponent";
+import { getError } from "../../lib/error";
 
 function LandingPage() {
   const [user, setUser] = useState<UserInfo>();
@@ -16,9 +16,7 @@ function LandingPage() {
         const data = await idp.getUserInfo();
         setUser(data);
       } catch (err) {
-        // setAuthError(true);
-        // TODO: Handle error properly (e.g., show a notification to the user)
-        // console.error("Failed to fetch user:", err);
+        console.error("[ERROR]: ", getError("SESSION_EXPIRED"), err);
       }
     }
     fetchUser();

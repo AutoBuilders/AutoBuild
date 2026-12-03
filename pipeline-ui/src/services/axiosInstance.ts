@@ -31,11 +31,18 @@ const STATUS_ERROR_KEY: Record<number, string> = {
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
+
+    // Currently the backend doesn't provide message keys for errors, so we will use the message from the backend if available.
     const status: number | undefined = error.response?.status;
-    const serverMessage: string | undefined = error.response?.data?.message;
+    const serverMessage: string | undefined = error.response?.data?.detail;
 
     const errorKey = !error.response ? "NETWORK_ERROR" : (status ? STATUS_ERROR_KEY[status] ?? "UNKNOWN_ERROR" : "UNKNOWN_ERROR");
     const base = getError(errorKey);
+
+    // for now since we don't have a proper message key, we'll default to this message for client side erros with the respective message
+    if (status === 400) {
+      base.title = "Error while processing request";
+    }
 
     // This is duplicated for now to have the error message from the backend.
     console.error("[ERROR]: axios interceptor:", serverMessage ?? error.message);
