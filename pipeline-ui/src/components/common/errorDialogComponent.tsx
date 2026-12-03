@@ -33,7 +33,7 @@ export default function ErrorDialog() {
                     {action && (
                         <button
                             className="px-4 py-1.5 text-sm font-medium rounded-md bg-white text-[#18181b] border border-[#e4e4e7] hover:bg-[#f4f4f5] transition-colors"
-                            onClick={() => { action.onAction(); clearError(); }}
+                            onClick={() => { clearError(); action.onAction(); }}
                         >
                             {action.label}
                         </button>

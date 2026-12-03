@@ -23,22 +23,28 @@ export default function BuildsRunningPage() {
   // This use effect runs only once when the component mounts or when the id changes.
   useEffect(() => {
     const buildId = id as string;
+    let active = true;
 
     async function load() {
       try {
+        if (!active) return;
         const { data } = await pipelineBuildApiInstance.getPipelineBuild(buildId);
         setBuild(data);
         if (data.stageBuilds !== undefined && data.stageBuilds.length > 0) {
           setSelectedStageId(data.stageBuilds[0].id as string);
         }
       } catch (err) {
+        if (!active) return;
         // error handled by axios interceptor, but log the error for debugging purposes
         console.error("[ERROR]:", ERROR_MAP.ERROR_FETCHING_BUILD.title, { buildId }, err);
         navigate("/builds");
       }
     }
 
-    load();
+    void load();
+    return () => {
+      active = false;
+    };
   }, [id, navigate]);
 
 
