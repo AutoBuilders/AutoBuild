@@ -63,7 +63,7 @@ jobs:
 
       - name: Start containers
         run: |
-          docker compose --env-file .env.local up -d --build --wait
+          docker compose --env-file .env.local --profile full up -d --build --wait
 
       # TODO: include the happy trivial paths from e2e specs here
       - name: Check pipeline service's health
@@ -72,4 +72,4 @@ jobs:
 
       - name: Check pipeline ui's health
         run: |
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 -o /dev/null http://localhost:3000/
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 -o /dev/null http://localhost:3001/
