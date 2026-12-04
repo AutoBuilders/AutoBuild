@@ -10,36 +10,42 @@ import { Trash } from "lucide-react";
 import { booleanFlags } from "../../flags/booleanFlags";
 import { PipelineBuildCurrentStateEnum, StageBuildCurrentStateEnum, type PipelineBuild } from "../../gen";
 import Breadcrumb from "../../components/common/breadcrumb";
+import { ERROR_MAP } from "../../lib/error";
 
 export default function BuildsRunningPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [build, setBuild] = useState<PipelineBuild | null>(null);
   const [selectedStageId, setSelectedStageId] = useState<string>("");
-  const [isDeleteVisible, setIsDeleteVisible] = useState(false);
   const [buildLogs, setBuildLogs] = useState<string>("");
 
   // Fetch initial build and set the first stage as selected
   // This use effect runs only once when the component mounts or when the id changes.
   useEffect(() => {
     const buildId = id as string;
+    let active = true;
 
     async function load() {
-      const { status, data } = await pipelineBuildApiInstance.getPipelineBuild(buildId);
-
-      if (status !== 200) {
-        console.error("Error getting build");
-      }
-
-      setBuild(data);
-
-      if (data.stageBuilds !== undefined && data.stageBuilds.length > 0) {
-        setSelectedStageId(data.stageBuilds[0].id as string);
+      try {
+        if (!active) return;
+        const { data } = await pipelineBuildApiInstance.getPipelineBuild(buildId);
+        setBuild(data);
+        if (data.stageBuilds !== undefined && data.stageBuilds.length > 0) {
+          setSelectedStageId(data.stageBuilds[0].id as string);
+        }
+      } catch (err) {
+        if (!active) return;
+        // error handled by axios interceptor, but log the error for debugging purposes
+        console.error("[ERROR]:", ERROR_MAP.ERROR_FETCHING_BUILD.title, { buildId }, err);
+        navigate("/builds");
       }
     }
 
-    load();
-  }, [id]);
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [id, navigate]);
 
 
   // Fetch logs for selected stage, polling if not final
@@ -53,13 +59,10 @@ export default function BuildsRunningPage() {
 
     async function fetchLogs() {
       try {
-        const { status, data } = await stageBuildApiInstance.getStageBuildLogs(selectedStageId);
-        if (status !== 200) {
-          console.error("Error getting stage build log");
-        }
+        const { data } = await stageBuildApiInstance.getStageBuildLogs(selectedStageId);
         setBuildLogs(data.log);
       } catch (err) {
-        console.error("Failed to load logs", err);
+        console.error("[ERROR]:", ERROR_MAP.ERROR_FETCHING_LOGS.title, { selectedStageId }, err);
       }
     }
 
@@ -91,13 +94,12 @@ export default function BuildsRunningPage() {
 
     // Polling for build state every 3 seconds
     const intervalId = setInterval(async () => {
-      const { status, data } = await pipelineBuildApiInstance.getPipelineBuild(buildId);
-
-      if (status !== 200) {
-        console.error("Error getting build");
+      try {
+        const { data } = await pipelineBuildApiInstance.getPipelineBuild(buildId);
+        setBuild(data);
+      } catch (err) {
+        console.error("[ERROR]:", ERROR_MAP.ERROR_FETCHING_BUILD.title, { buildId }, err);
       }
-
-      setBuild(data);
     }, 3000);
 
     return () => clearInterval(intervalId);
@@ -123,7 +125,6 @@ export default function BuildsRunningPage() {
 
       if (parsed.currentState !== PipelineBuildCurrentStateEnum.Running) {
         es.close();
-        setIsDeleteVisible(true);
       }
     };
 
@@ -134,11 +135,16 @@ export default function BuildsRunningPage() {
     return () => es.close();
   }, [build?.currentState, id]);
 
-  if (!build) return <div>Loading...</div>;
+  if (!build) return (
+    <div>
+      <NavBar />
+      <div className="px-16 py-12 min-h-screen bg-[#F5F5F5]">
+        <p className="text-sm text-[#71717A]">Loading...</p>
+      </div>
+    </div>
+  );
 
-  if (isDeleteVisible === false && build.currentState !== PipelineBuildCurrentStateEnum.Running) {
-    setIsDeleteVisible(true);
-  }
+  const isDeleteVisible = build.currentState !== PipelineBuildCurrentStateEnum.Running;
 
   // The currently running/failed stage name for the banner
   const activeStageName =
@@ -149,13 +155,13 @@ export default function BuildsRunningPage() {
         : undefined;
 
   async function handleDelete() {
-    const { status } = await pipelineBuildApiInstance.deletePipelineBuild(build?.id as string);
-
-    if (status !== 204) {
-      console.error("Error deleting build");
+    try {
+      await pipelineBuildApiInstance.deletePipelineBuild(build?.id as string);
+      navigate("/builds");
+    } catch (err) {
+      // error handled by axios interceptor
+      console.error("[ERROR]:", ERROR_MAP.ERROR_DELETING_BUILD.title, { id: build?.id }, err);
     }
-
-    navigate("/builds");
   }
 
   return (

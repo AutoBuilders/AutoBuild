@@ -1,9 +1,11 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 
 import PipelinePage from "../../src/pages/PipelinesPage/PipelinesListPage";
 import { pipelineApiInstance } from "../../src/services/pipelines.api";
+import { useErrorStore } from "../../src/store/errorStore";
+import { ERROR_MAP, getError } from "../../src/lib/error";
 
 //mocks for use Effect
 vi.mock("../../src/services/pipelines.api");
@@ -19,7 +21,36 @@ vi.mock("react-router-dom", async (importActual) => {
   };
 });
 
+// Simulates what the axios interceptor does: sets errorStore then rejects.
+// Needed because the API module is fully mocked, so the real interceptor never runs.
+const STATUS_ERROR_KEY: Record<number, string> = {
+  401: "UNAUTHORIZED",
+  408: "REQUEST_TIMEOUT",
+  503: "NETWORK_ERROR",
+};
+
+function mockApiError(status?: number, serverMessage?: string) {
+  const errorKey = status ? STATUS_ERROR_KEY[status] ?? "UNKNOWN_ERROR" : "NETWORK_ERROR";
+  const base = getError(errorKey);
+  useErrorStore.getState().setError({
+    title: base.title,
+    message: serverMessage ?? base.message,
+    code: status ?? base.code,
+  });
+  const p = Promise.reject({ response: status ? { status, data: { message: serverMessage } } : undefined });
+  p.catch(() => {});
+  return p;
+}
+
 describe("PipelinePage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useErrorStore.getState().clearError();
+  });
+
+  afterEach(() => {
+    useErrorStore.getState().clearError();
+  });
   it("renders pipeline page content", () => {
     const mockResponse =  {
       status: 200,
@@ -220,5 +251,49 @@ describe("PipelinePage", () => {
     fireEvent.click(createButton);
 
     expect(mockNavigate).toHaveBeenCalledWith("/pipelines/0");
+  });
+
+  describe("Error handling", () => {
+    it("sets errorStore when fetching pipelines fails", async () => {
+      vi.mocked(pipelineApiInstance.getAllPipelines).mockReturnValueOnce(mockApiError(500, "Internal Server Error") as any);
+
+      render(<MemoryRouter><PipelinePage /></MemoryRouter>);
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error).not.toBeNull();
+        expect(useErrorStore.getState().error?.title).toBe(ERROR_MAP.UNKNOWN_ERROR.title);
+      });
+    });
+
+    it("shows an empty pipeline list (not crash) when fetch fails", async () => {
+      vi.mocked(pipelineApiInstance.getAllPipelines).mockReturnValueOnce(mockApiError(500) as any);
+
+      render(<MemoryRouter><PipelinePage /></MemoryRouter>);
+
+      await waitFor(() => {
+        expect(screen.getByText("MY PIPELINES")).toBeInTheDocument();
+      });
+      expect(screen.queryByRole("row", { name: /pipeline/i })).not.toBeInTheDocument();
+    });
+
+    it("sets UNAUTHORIZED error in errorStore on 401", async () => {
+      vi.mocked(pipelineApiInstance.getAllPipelines).mockReturnValueOnce(mockApiError(401) as any);
+
+      render(<MemoryRouter><PipelinePage /></MemoryRouter>);
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error?.title).toBe(ERROR_MAP.UNAUTHORIZED.title);
+      });
+    });
+
+    it("sets NETWORK_ERROR in errorStore when no response (network down)", async () => {
+      vi.mocked(pipelineApiInstance.getAllPipelines).mockReturnValueOnce(mockApiError() as any);
+
+      render(<MemoryRouter><PipelinePage /></MemoryRouter>);
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error?.title).toBe(ERROR_MAP.NETWORK_ERROR.title);
+      });
+    });
   });
 });

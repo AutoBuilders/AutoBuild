@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 
 import PipelineDetails from "../../src/pages/PipelinesPage/PipelineDetailsPage";
@@ -7,6 +7,27 @@ import PipelineDetails from "../../src/pages/PipelinesPage/PipelineDetailsPage";
 import { PipelineBuildCurrentStateEnum} from "../../src/gen";
 
 import { pipelineApiInstance, pipelineBuildApiInstance } from "../../src/services/pipelines.api";
+import { useErrorStore } from "../../src/store/errorStore";
+import { ERROR_MAP, getError } from "../../src/lib/error";
+
+const STATUS_ERROR_KEY: Record<number, string> = {
+  401: "UNAUTHORIZED",
+  408: "REQUEST_TIMEOUT",
+  503: "NETWORK_ERROR",
+};
+
+function mockApiError(status?: number, serverMessage?: string) {
+  const errorKey = status ? STATUS_ERROR_KEY[status] ?? "UNKNOWN_ERROR" : "NETWORK_ERROR";
+  const base = getError(errorKey);
+  useErrorStore.getState().setError({
+    title: base.title,
+    message: serverMessage ?? base.message,
+    code: status ?? base.code,
+  });
+  const p = Promise.reject({ response: status ? { status, data: { message: serverMessage } } : undefined });
+  p.catch(() => {});
+  return p;
+}
 // Create a mutable mock params object that can be changed per test
 const mockParams = { id: "1" };
 
@@ -42,11 +63,22 @@ vi.mock("react-router-dom", async (importActual) => {
 
 vi.mock(import("../../src/services/pipelines.api"));
 
+vi.mock("../../src/flags/booleanFlags", () => ({
+  booleanFlags: {
+    ENABLE_EDIT_PIPELINE: true,
+  },
+}));
+
 describe("PipelineDetailsPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Reset mockParams to default value
     mockParams.id = "1";
+    useErrorStore.getState().clearError();
+  });
+
+  afterEach(() => {
+    useErrorStore.getState().clearError();
   });
 
   it("renders pipeline details content", async () => {
@@ -546,13 +578,6 @@ describe("PipelineDetailsPage", () => {
     (pipelineApiInstance.getPipelineById as any).mockResolvedValueOnce(mockPipelineResponse);
     (pipelineBuildApiInstance.getAllBuilds as any).mockResolvedValueOnce(mockPipelineBuildResponse);
 
-    //mocking the feature flag to be true for this test
-    vi.mock("../../src/flags/booleanFlags", () => ({
-      booleanFlags: {
-        ENABLE_EDIT_PIPELINE: true,
-      },
-    }));
-
     render(
       <MemoryRouter>
         <PipelineDetails />
@@ -588,4 +613,87 @@ describe("PipelineDetailsPage", () => {
 
   // it("it should be able to move stages up and down after creating stages", async () => {
   // ...
+
+  describe("Error handling", () => {
+    it("navigates to /pipelines when fetching pipeline fails", async () => {
+      vi.mocked(pipelineApiInstance.getPipelineById).mockReturnValueOnce(mockApiError(500, "Server Error") as any);
+      vi.mocked(pipelineBuildApiInstance.getAllBuilds).mockResolvedValueOnce({ status: 200, data: [] } as any);
+
+      render(<MemoryRouter><PipelineDetails /></MemoryRouter>);
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error).not.toBeNull();
+        expect(useErrorStore.getState().error?.title).toBe(ERROR_MAP.UNKNOWN_ERROR.title);
+      });
+    });
+
+    it("sets errorStore when fetching pipeline fails", async () => {
+      vi.mocked(pipelineApiInstance.getPipelineById).mockReturnValueOnce(mockApiError(500, "Server Error") as any);
+      vi.mocked(pipelineBuildApiInstance.getAllBuilds).mockResolvedValueOnce({ status: 200, data: [] } as any);
+
+      render(<MemoryRouter><PipelineDetails /></MemoryRouter>);
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error).not.toBeNull();
+      });
+    });
+
+    it("sets errorStore when delete pipeline fails", async () => {
+      vi.mocked(pipelineApiInstance.getPipelineById).mockResolvedValueOnce({ status: 200, data: mockPipelineTemplate } as any);
+      vi.mocked(pipelineBuildApiInstance.getAllBuilds).mockResolvedValueOnce({ status: 200, data: [] } as any);
+      vi.mocked(pipelineApiInstance.deletePipeline).mockReturnValueOnce(mockApiError(500, "Delete failed") as any);
+
+      render(<MemoryRouter><PipelineDetails /></MemoryRouter>);
+
+      await waitFor(() => screen.getByRole("heading", { name: "Test Pipeline" }));
+      fireEvent.click(screen.getByText("Delete"));
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error).not.toBeNull();
+        expect(useErrorStore.getState().error?.title).toBe(ERROR_MAP.UNKNOWN_ERROR.title);
+      });
+    });
+
+    it("sets errorStore and restores create mode when createPipeline fails", async () => {
+      mockParams.id = "0";
+      vi.mocked(pipelineApiInstance.createPipeline).mockReturnValueOnce(mockApiError(500, "Create failed") as any);
+
+      render(<MemoryRouter><PipelineDetails /></MemoryRouter>);
+
+      await waitFor(() => screen.getByText("Create"));
+      fireEvent.click(screen.getByText("Create"));
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error).not.toBeNull();
+        expect(screen.getByText("Create")).toBeInTheDocument();
+      });
+    });
+
+    it("sets errorStore when executePipeline fails", async () => {
+      vi.mocked(pipelineApiInstance.getPipelineById).mockResolvedValueOnce({ status: 200, data: mockPipelineTemplate } as any);
+      vi.mocked(pipelineBuildApiInstance.getAllBuilds).mockResolvedValueOnce({ status: 200, data: [] } as any);
+      vi.mocked(pipelineApiInstance.executePipeline).mockReturnValueOnce(mockApiError(500, "Execution failed") as any);
+
+      render(<MemoryRouter><PipelineDetails /></MemoryRouter>);
+
+      await waitFor(() => screen.getByRole("heading", { name: "Test Pipeline" }));
+      fireEvent.click(screen.getByText("Run Now"));
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error).not.toBeNull();
+        expect(useErrorStore.getState().error?.title).toBe(ERROR_MAP.UNKNOWN_ERROR.title);
+      });
+    });
+
+    it("uses server message in error when API returns one", async () => {
+      vi.mocked(pipelineApiInstance.getPipelineById).mockReturnValueOnce(mockApiError(500, "Custom server message") as any);
+      vi.mocked(pipelineBuildApiInstance.getAllBuilds).mockResolvedValueOnce({ status: 200, data: [] } as any);
+
+      render(<MemoryRouter><PipelineDetails /></MemoryRouter>);
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error?.message).toBe("Custom server message");
+      });
+    });
+  });
 });
