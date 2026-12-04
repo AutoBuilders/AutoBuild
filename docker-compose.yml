@@ -122,8 +122,6 @@ services:
     build:
       context: .
       dockerfile: pipeline-ui/Dockerfile
-      args:
-        ENV_FILE: .env.local-e2e
     image: pipeline-ui
     ports:
       - "3000:3000"
@@ -137,7 +135,8 @@ services:
       context: .
       dockerfile: pipeline-ui/Dockerfile
       args:
-        ENV_FILE: .env.local-with-mock
+        VITE_API_BASE_URL: ${MOCK_API_BASE_URL}
+        VITE_IDP: mock
     profiles:
       - mock
     ports:

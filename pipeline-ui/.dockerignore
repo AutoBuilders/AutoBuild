@@ -2,8 +2,6 @@ node_modules/
 dist/
 coverage/
 .env.*
-!.env.local-e2e
-!.env.local-with-mock
 test/
 *.md
 .git

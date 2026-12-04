@@ -15,8 +15,6 @@ COPY pipeline-ui/tailwind.config.js pipeline-ui/postcss.config.js ./
 COPY pipeline-ui/openapitools.json .
 COPY apis/openapi-spec /apis/openapi-spec
 RUN npm run generate:client-code
-COPY pipeline-ui/.env* ./
-ARG ENV_FILE
 ARG VITE_API_BASE_URL=http://localhost:8080/api/v1
 ARG VITE_IDP=keycloak
 ARG VITE_KC_URL=http://localhost:8180
@@ -27,7 +25,7 @@ ENV VITE_IDP=${VITE_IDP}
 ENV VITE_KC_URL=${VITE_KC_URL}
 ENV VITE_KC_REALM=${VITE_KC_REALM}
 ENV VITE_KC_CLIENTID=${VITE_KC_CLIENTID}
-RUN [ -z "$ENV_FILE" ] || { set -a; . "$ENV_FILE"; set +a; }; npm run build
+RUN npm run build
 
 #
 # Serve stage
