@@ -30,7 +30,7 @@ sh_binary(
 )
 
 # Generates the OpenAPI spec by starting the app and hitting /v3/api-docs.yaml.
-# Output is written to //apis/openapi-spec:pipeline-service.yaml.
+# Output artifact is at bazel-bin/pipeline/pipeline-service.yaml (for Artifactory publishing).
 # Run with: bazel build //pipeline:generate-openapi
 genrule(
     name = "generate-openapi",
