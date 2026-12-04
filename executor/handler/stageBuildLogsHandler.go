@@ -24,22 +24,21 @@ func NewStageBuildLogsHandler(srv StageBuildLogsService) *StageBuildLogsHandler 
 func (h *StageBuildLogsHandler) HandleGetStageBuildLogs(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(r.PathValue("stageBuildId"))
 	if err != nil {
-		http.Error(w, `{"error": "invalid stage build id"}`, http.StatusBadRequest)
+		writeJSONError(w, "invalid stage build id", http.StatusBadRequest)
 		return
 	}
 
 	logs, err := h.srv.GetStageBuildLogs(id)
-	w.Header().Set("Content-Type", "application/json")
-
 	if err != nil {
 		var nfe *customerror.NotFoundError
 		if errors.As(err, &nfe) {
-			http.Error(w, `{"error": "`+nfe.Message+`"}`, http.StatusNotFound)
+			writeJSONError(w, nfe.Message, http.StatusNotFound)
 		} else {
-			http.Error(w, `{"error": "internal server error"}`, http.StatusInternalServerError)
+			writeJSONError(w, "internal server error", http.StatusInternalServerError)
 		}
 		return
 	}
 
+	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(logs)
 }

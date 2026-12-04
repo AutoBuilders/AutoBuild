@@ -15,7 +15,7 @@ import (
 type PipelineBuildService interface {
 	GetPipelineBuild(id uuid.UUID) (*dto.PipelineBuildDTO, error)
 	GetAllPipelineBuilds() (*[]dto.PipelineBuildDTO, error)
-	DeletePipelineBuild(id uuid.UUID) error 
+	DeletePipelineBuild(id uuid.UUID) error
 }
 
 type PipelineBuildHandler struct {
@@ -33,30 +33,29 @@ func NewPipelineBuildHandler(srv PipelineBuildService) *PipelineBuildHandler {
 func (pbh *PipelineBuildHandler) HandleGetPipelineBuild(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(r.PathValue("pipelineBuildId"))
 	if err != nil {
-		http.Error(w, `{"error": "invalid pipeline build id"}`, http.StatusBadRequest)
+		writeJSONError(w, "invalid pipeline build id", http.StatusBadRequest)
 		return
 	}
 
 	pb, err := pbh.srv.GetPipelineBuild(id)
-	w.Header().Set("Content-Type", "application/json")
-
 	if err != nil {
 		var nfe *customerror.NotFoundError
 		if errors.As(err, &nfe) {
-			http.Error(w, `{"error": "` + nfe.Message + `" }`, http.StatusNotFound)
+			writeJSONError(w, nfe.Message, http.StatusNotFound)
 		} else {
-			http.Error(w, `{"error": "internal server error"}`, http.StatusInternalServerError)
+			writeJSONError(w, "internal server error", http.StatusInternalServerError)
 		}
 		return
 	}
 
+	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(pb)
 }
 
 func (pbh *PipelineBuildHandler) HandleGetAllPipelineBuilds(w http.ResponseWriter, r *http.Request) {
 	pbs, err := pbh.srv.GetAllPipelineBuilds()
 	if err != nil {
-		http.Error(w, `{"error": "internal server error"}`, http.StatusInternalServerError)
+		writeJSONError(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
 
@@ -67,17 +66,18 @@ func (pbh *PipelineBuildHandler) HandleGetAllPipelineBuilds(w http.ResponseWrite
 func (pbh *PipelineBuildHandler) HandleDeletePipelineBuild(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(r.PathValue("pipelineBuildId"))
 	if err != nil {
-		http.Error(w, `{"error": "invalid pipeline build id"}`, http.StatusBadRequest)
+		writeJSONError(w, "invalid pipeline build id", http.StatusBadRequest)
 		return
 	}
 
 	if err := pbh.srv.DeletePipelineBuild(id); err != nil {
 		var nfe *customerror.NotFoundError
 		if errors.As(err, &nfe) {
-			http.Error(w, `{"error": "` + nfe.Message + `" }`, http.StatusNotFound)
+			writeJSONError(w, nfe.Message, http.StatusNotFound)
 		} else {
-			http.Error(w, `{"error": "internal server error"}`, http.StatusInternalServerError)
+			writeJSONError(w, "internal server error", http.StatusInternalServerError)
 		}
+		return
 	}
 
 	w.WriteHeader(http.StatusNoContent)

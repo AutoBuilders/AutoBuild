@@ -38,9 +38,10 @@ func (h *PipelineBuildExecuteHandler) HandleExecutePipeline(w http.ResponseWrite
 
 	if anyStageBuildFailed {
 		pipelineBuildDTO.CurrentState = dto.PipelineFailed
-		http.Error(w, `{"error": "pipeline failed"}`, http.StatusInternalServerError)
+		writeJSONError(w, "pipeline failed", http.StatusInternalServerError)
 	} else {
 		pipelineBuildDTO.CurrentState = dto.PipelineSuccess
+		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(pipelineBuildDTO)
 	}
 }
@@ -50,10 +51,9 @@ func parsePayload(r *http.Request, w http.ResponseWriter) (dto.PipelineDTO, bool
 
 	err := json.NewDecoder(r.Body).Decode(&pipelineDTO)
 	if err != nil {
-		http.Error(w, "Invalid JSON payload: "+err.Error(), http.StatusBadRequest)
+		writeJSONError(w, "invalid JSON payload: "+err.Error(), http.StatusBadRequest)
 		return dto.PipelineDTO{}, true
 	}
 
-	w.Header().Set("Content-Type", "application/json")
 	return pipelineDTO, false
 }

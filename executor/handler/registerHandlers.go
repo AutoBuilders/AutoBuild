@@ -13,6 +13,12 @@ import (
 	"github.com/AutoBuilders/AutoBuild/executor/service"
 )
 
+func writeJSONError(w http.ResponseWriter, msg string, status int) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(map[string]string{"error": msg})
+}
+
 func RegisterHandlers(mux *http.ServeMux, repo *repository.PipelineBuildRepository) {
 	//TODO: Block it behind local profile.. it should be only activated for local profile
 	// mux.HandleFunc(executePipelineHttpMethod+" "+executePipelineUrl, handleExecutePipeline(repo))
