@@ -55,9 +55,9 @@ genrule(
     srcs = _SRCS + ["mvnw"],
     outs = ["app.jar", "otel-agent.jar"],
     cmd = """
-        (cd pipeline && ./mvnw clean package -DskipTests -Pmonitoring --batch-mode -q)
-        cp pipeline/target/pipeline-0.0.1-SNAPSHOT.jar $(RULEDIR)/app.jar
-        cp pipeline/target/agents/opentelemetry-javaagent.jar $(RULEDIR)/otel-agent.jar
+        (cd pipeline && ./mvnw clean package -DskipTests -Pmonitoring --batch-mode -q -Dbazel.build.dir=target/bazel-jars)
+        cp pipeline/target/bazel-jars/pipeline-0.0.1-SNAPSHOT.jar $(RULEDIR)/app.jar
+        cp pipeline/target/bazel-jars/agents/opentelemetry-javaagent.jar $(RULEDIR)/otel-agent.jar
     """,
     local = True,
     tags = ["manual"],
