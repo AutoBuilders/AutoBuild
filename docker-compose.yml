@@ -69,10 +69,13 @@ services:
       - "8016:8016"
     networks:
       - app
+    healthcheck:
+      disable: true
   pipeline-app:
     build:
       context: .
       dockerfile: pipeline/Dockerfile
+      target: dev
     image: pipeline-app
     container_name: pipeline-app
     environment:
