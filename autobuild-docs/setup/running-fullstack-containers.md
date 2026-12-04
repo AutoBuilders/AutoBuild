@@ -27,7 +27,7 @@ docker compose --env-file .env.local \
 ```
 
 Monitoring UIs available at:
-- Grafana: http://localhost:3000
+- Grafana: http://localhost:3001
 - Alloy: http://localhost:12345
 - Prometheus: http://localhost:9090
 
