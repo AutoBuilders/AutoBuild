@@ -1,14 +1,14 @@
-# Run backend containers
+# Run containers
 
 ## App stack (backend + UI)
 
 From project root, build and start all services — backend, database, Keycloak, feature flags, and the UI:
 ```bash
-docker compose --env-file .env.local up --build -d
+docker compose --env-file .env.local --profile full up --build -d
 ```
 
 Services available at:
-- Pipeline UI: http://localhost:3000
+- Pipeline UI: http://localhost:3001
 - Pipeline API: http://localhost:8080
 - Keycloak: http://localhost:8180
 
