@@ -7,7 +7,7 @@ From project root, build and start the full application stack — backend, datab
 docker compose --env-file .env.local --profile full up --build -d
 ```
 
-This spins up all services defined in `docker-compose.yml` including `pipeline-ui` (served at http://localhost:3001).
+This spins up all services defined in `docker-compose.yml` including `pipeline-ui` (served at http://localhost:3000).
 
 ## App stack + monitoring
 
@@ -32,7 +32,7 @@ Runs only the UI and a Prism mock server — no database, Keycloak, or backend r
 docker compose --env-file .env.local --profile mock up --build -d
 ```
 
-The UI is served at http://localhost:3001. API calls are handled by the Prism mock at http://localhost:4010, driven by the OpenAPI spec. Authentication uses a local mock user instead of Keycloak.
+The UI is served at http://localhost:3000. API calls are handled by the Prism mock at http://localhost:4010, driven by the OpenAPI spec. Authentication uses a local mock user instead of Keycloak.
 
 ## Stopping
 

@@ -72,4 +72,4 @@ jobs:
 
       - name: Check pipeline ui's health
         run: |
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 -o /dev/null http://localhost:3001/
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 -o /dev/null http://localhost:3000/
