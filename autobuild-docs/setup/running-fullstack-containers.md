@@ -1,27 +1,33 @@
-# Run backend containers
+# Run containers
 
-## App stack only
+## App stack (backend + UI)
 
-From project root, build and start the application and database:
+From project root, build and start all services — backend, database, Keycloak, feature flags, and the UI:
 ```bash
-docker build -t pipeline-app .
-docker compose --env-file .env.local up -d
+docker compose --env-file .env.local up -d --build --wait
 ```
+
+Services available at:
+- Pipeline UI: http://localhost:3000
+- Pipeline API: http://localhost:8080
+- Keycloak: http://localhost:8180
+
+This build uses the `dev` target — a lighter image without the OpenTelemetry agent.
 
 ## App stack + monitoring
 
-Starts the app stack together with the full monitoring stack (Grafana, Loki, Prometheus, Alloy). All services start in dependency order automatically:
+Runs all backend services and adds the monitoring stack (Grafana, Loki, Prometheus, Alloy). The pipeline app is rebuilt with the `monitoring` target, which includes the OpenTelemetry Java agent:
 ```bash
-docker build -t pipeline-app .
+MONITORING_STACK_DIR=./monitoring \
 docker compose --env-file .env.local \
   -f docker-compose.yml \
   -f monitoring/docker-compose-monitoring.yml \
   -f monitoring/docker-compose-monitoring-integration.yml \
-  up -d
+  up -d --build --wait
 ```
 
 Monitoring UIs available at:
-- Grafana: http://localhost:3000
+- Grafana: http://localhost:3001
 - Alloy: http://localhost:12345
 - Prometheus: http://localhost:9090
 
@@ -38,11 +44,6 @@ docker compose \
   -f monitoring/docker-compose-monitoring.yml \
   -f monitoring/docker-compose-monitoring-integration.yml \
   down
-```
-
-An easier command to do the same would be,
-```bash
-docker compose -p autobuild down
 ```
 
 ## Fresh instance
