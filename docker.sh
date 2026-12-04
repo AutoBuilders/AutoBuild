@@ -13,6 +13,7 @@ case "${1:-}" in
     docker compose down -v
     ;;
   up-monitoring)
+    MONITORING_STACK_DIR="${MONITORING_STACK_DIR:-./monitoring}"
     docker compose --env-file .env.local \
       -f docker-compose.yml \
       -f monitoring/docker-compose-monitoring.yml \
@@ -20,6 +21,7 @@ case "${1:-}" in
       up -d
     ;;
   down-monitoring)
+    MONITORING_STACK_DIR="${MONITORING_STACK_DIR:-./monitoring}"
     docker compose \
       -f docker-compose.yml \
       -f monitoring/docker-compose-monitoring.yml \

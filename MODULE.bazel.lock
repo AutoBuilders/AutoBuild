@@ -293,7 +293,7 @@
     "@@rules_oci+//oci:extensions.bzl%oci": {
       "general": {
         "bzlTransitiveDigest": "Mni7qtZ/3r0hALDrbirstNLl2HHG7fJuAStEp43ruJk=",
-        "usagesDigest": "3nzylbYLPIhRddGrWbkjtpo8p2D/AzBIzJa1lZU1ujo=",
+        "usagesDigest": "hleATgAxMadhiw9kinxpUQjULDf3GuOseBNJCdNUJM8=",
         "recordedInputs": [
           "REPO_MAPPING:aspect_bazel_lib+,bazel_lib bazel_lib+",
           "REPO_MAPPING:aspect_bazel_lib+,bazel_tools bazel_tools",
@@ -308,6 +308,19 @@
           "REPO_MAPPING:rules_oci+,tar.bzl tar.bzl+"
         ],
         "generatedRepoSpecs": {
+          "eclipse_temurin_jdk17_linux_amd64": {
+            "repoRuleId": "@@rules_oci+//oci/private:pull.bzl%oci_pull",
+            "attributes": {
+              "www_authenticate_challenges": {},
+              "scheme": "https",
+              "registry": "index.docker.io",
+              "repository": "library/eclipse-temurin",
+              "identifier": "17-jdk",
+              "platform": "linux/amd64",
+              "target_name": "eclipse_temurin_jdk17_linux_amd64",
+              "bazel_tags": []
+            }
+          },
           "eclipse_temurin_jdk17_linux_arm64_v8": {
             "repoRuleId": "@@rules_oci+//oci/private:pull.bzl%oci_pull",
             "attributes": {
@@ -331,6 +344,7 @@
               "repository": "library/eclipse-temurin",
               "identifier": "17-jdk",
               "platforms": {
+                "@@platforms//cpu:x86_64": "@eclipse_temurin_jdk17_linux_amd64",
                 "@@platforms//cpu:arm64": "@eclipse_temurin_jdk17_linux_arm64_v8"
               },
               "bzlmod_repository": "eclipse_temurin_jdk17",
@@ -454,6 +468,7 @@
         "moduleExtensionMetadata": {
           "explicitRootModuleDirectDeps": [
             "eclipse_temurin_jdk17",
+            "eclipse_temurin_jdk17_linux_amd64",
             "eclipse_temurin_jdk17_linux_arm64_v8"
           ],
           "explicitRootModuleDirectDevDeps": [],

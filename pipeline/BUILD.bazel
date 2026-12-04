@@ -76,7 +76,7 @@ pkg_tar(
 
 oci_image(
     name = "pipeline_image",
-    base = "@eclipse_temurin_jdk17_linux_arm64_v8",
+    base = "@eclipse_temurin_jdk17",
     tars = [":app_layer"],
     entrypoint = [
         "java",
