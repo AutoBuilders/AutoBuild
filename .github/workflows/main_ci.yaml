@@ -63,7 +63,7 @@ jobs:
 
       - name: Start containers
         run: |
-          docker compose --env-file .env.local --profile full up -d --build --wait
+          docker compose --env-file .env.local up -d --build --wait
 
       # TODO: include the happy trivial paths from e2e specs here
       - name: Check pipeline service's health

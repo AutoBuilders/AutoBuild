@@ -11,8 +11,6 @@ networks:
 services:
   mysql-db:
     image: mysql:8.0
-    profiles:
-      - full
     container_name: mysql-db
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-}
@@ -32,8 +30,6 @@ services:
       retries: 10
   auth-service:
     image: quay.io/keycloak/keycloak:26.2.5
-    profiles:
-      - full
     container_name: auth-service
     environment:
       KEYCLOAK_ADMIN: admin
@@ -51,7 +47,7 @@ services:
       - "8180:8080"
     command: start-dev --import-realm
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\": \"UP\"' <&3"]
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"status\": \"UP\"' <&3"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -65,8 +61,6 @@ services:
         condition: service_healthy
   flagd:
     image: ghcr.io/open-feature/flagd:latest
-    profiles:
-      - full
     container_name: flagd
     command: start --uri file:./etc/flagd/feature-flags.json
     volumes:
@@ -75,12 +69,13 @@ services:
       - "8016:8016"
     networks:
       - app
+    healthcheck:
+      disable: true
   pipeline-app:
     build:
       context: .
       dockerfile: pipeline/Dockerfile
-    profiles:
-      - full
+      target: dev
     image: pipeline-app
     container_name: pipeline-app
     environment:
@@ -100,7 +95,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
-
     volumes:
       - pipeline_scripts:/app/pipeline_scripts
       - pipeline_build_logs:/app/pipeline_build_logs
@@ -124,19 +118,12 @@ services:
       - "4010:4010"
     networks:
       - app
-
   pipeline-ui:
     build:
       context: .
       dockerfile: pipeline-ui/Dockerfile
       args:
-        VITE_API_BASE_URL: http://localhost:8080/api/v1
-        VITE_IDP: keycloak
-        VITE_KC_URL: http://localhost:8180
-        VITE_KC_REALM: SpringBootRealm
-        VITE_KC_CLIENTID: pipeline-app
-    profiles:
-      - full
+        ENV_FILE: .env.local-e2e
     image: pipeline-ui
     ports:
       - "3000:3000"
@@ -145,7 +132,6 @@ services:
     depends_on:
       pipeline-app:
         condition: service_started
-
   pipeline-ui-mock:
     build:
       context: .
