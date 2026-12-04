@@ -8,7 +8,7 @@ docker compose --env-file .env.local --profile full up --build -d
 ```
 
 Services available at:
-- Pipeline UI: http://localhost:3001
+- Pipeline UI: http://localhost:3000
 - Pipeline API: http://localhost:8080
 - Keycloak: http://localhost:8180
 
