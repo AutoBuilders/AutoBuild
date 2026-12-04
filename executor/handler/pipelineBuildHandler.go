@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -48,8 +47,7 @@ func (pbh *PipelineBuildHandler) HandleGetPipelineBuild(w http.ResponseWriter, r
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(pb)
+	writeJSON(w, pb)
 }
 
 func (pbh *PipelineBuildHandler) HandleGetAllPipelineBuilds(w http.ResponseWriter, r *http.Request) {
@@ -59,8 +57,7 @@ func (pbh *PipelineBuildHandler) HandleGetAllPipelineBuilds(w http.ResponseWrite
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(pbs)
+	writeJSON(w, pbs)
 }
 
 func (pbh *PipelineBuildHandler) HandleDeletePipelineBuild(w http.ResponseWriter, r *http.Request) {

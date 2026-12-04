@@ -41,8 +41,7 @@ func (h *PipelineBuildExecuteHandler) HandleExecutePipeline(w http.ResponseWrite
 		writeJSONError(w, "pipeline failed", http.StatusInternalServerError)
 	} else {
 		pipelineBuildDTO.CurrentState = dto.PipelineSuccess
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(pipelineBuildDTO)
+		writeJSON(w, pipelineBuildDTO)
 	}
 }
 
