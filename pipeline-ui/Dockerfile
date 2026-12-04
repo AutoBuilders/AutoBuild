@@ -1,7 +1,7 @@
 #
 # Build stage
 #
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 RUN apk add --no-cache openjdk17-jre-headless
 COPY pipeline-ui/package*.json ./
@@ -30,7 +30,7 @@ RUN npm run build
 #
 # Serve stage
 #
-FROM node:22-alpine
+FROM node:26-alpine
 RUN npm install -g serve
 WORKDIR /app
 COPY --from=build /app/dist ./dist
