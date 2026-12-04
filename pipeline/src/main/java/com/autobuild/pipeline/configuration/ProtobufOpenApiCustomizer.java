@@ -9,7 +9,10 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.stereotype.Component;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.DateTimeSchema;
 import io.swagger.v3.oas.models.media.Schema;
+
+//TODO: Remove this as it is a complete anti pattern and makes introducing new fields very difficult
 
 /**
  * Cleans up the generated OpenAPI spec from proto internals.
@@ -37,7 +40,7 @@ public class ProtobufOpenApiCustomizer implements OpenApiCustomizer {
     private static final Map<String, Set<String>> SCHEMA_ALLOWED_PROPERTIES = Map.of(
             "Pipeline",      Set.of("id", "name", "stagesList"),
             "Stage",         Set.of("id", "name", "scriptType", "stageOrder", "command"),
-            "PipelineBuild", Set.of("id", "pipelineId", "pipelineName", "currentState", "stageBuildsList"),
+            "PipelineBuild", Set.of("id", "pipelineId", "pipelineName", "currentState", "stageBuildsList", "startedAt"),
             "StageBuild",    Set.of("id", "stageId", "stageName", "stageOrder", "currentState")
     );
 
@@ -108,7 +111,26 @@ public class ProtobufOpenApiCustomizer implements OpenApiCustomizer {
             }
         });
 
-        // Step 5: sort schemas alphabetically and sort properties within each schema
+        // Step 5: override Protobuf Timestamp fields to string/date-time
+        Schema<?> pipelineBuildSchema = schemas.get("PipelineBuild");
+        if (pipelineBuildSchema != null && pipelineBuildSchema.getProperties() != null) {
+            Map<String, Schema> props = (Map<String, Schema>) pipelineBuildSchema.getProperties();
+            props.put("startedAt", new DateTimeSchema());
+        }
+
+        // Step 6: mark required fields so the generated client types are non-optional
+        Map<String, List<String>> requiredFields = Map.of(
+            "Pipeline",      List.of("id", "name", "stages"),
+            "PipelineBuild", List.of("id", "pipelineId", "pipelineName", "currentState", "startedAt", "stageBuilds")
+        );
+        requiredFields.forEach((schemaName, fields) -> {
+            Schema<?> schema = schemas.get(schemaName);
+            if (schema != null) {
+                schema.setRequired(fields);
+            }
+        });
+
+        // Step 7: sort schemas alphabetically and sort properties within each schema
         schemas.forEach((name, schema) -> {
             if (schema.getProperties() != null) {
                 schema.setProperties(new TreeMap<>(schema.getProperties()));

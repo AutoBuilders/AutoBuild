@@ -1,3 +1,5 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+
 volumes:
   mysql_data:
   pipeline_scripts:
@@ -87,6 +89,13 @@ services:
       FEATURE_PROVIDER_URI: http://flagd:8016
     ports:
       - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
     volumes:
       - pipeline_scripts:/app/pipeline_scripts
       - pipeline_build_logs:/app/pipeline_build_logs
@@ -101,12 +110,12 @@ services:
         condition: service_started
   pipeline-ui:
     build:
-      context: ./pipeline-ui
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: pipeline-ui/Dockerfile
       args:
-        VITE_API_BASE_URL: http://pipeline-app:8080/api/v1
+        VITE_API_BASE_URL: http://localhost:8080/api/v1
         VITE_IDP: keycloak
-        VITE_KC_URL: http://auth-service:8080
+        VITE_KC_URL: http://localhost:8180
         VITE_KC_REALM: SpringBootRealm
         VITE_KC_CLIENTID: pipeline-app
     image: pipeline-ui
@@ -116,4 +125,4 @@ services:
       - app
     depends_on:
       pipeline-app:
-        condition: service_started
+        condition: service_healthy
