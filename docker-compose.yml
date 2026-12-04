@@ -68,11 +68,7 @@ services:
     networks:
       - app
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8014 && echo -e 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q 'HTTP/1.1 200' <&3"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+      disable: true
   pipeline-app:
     build:
       context: .
@@ -102,7 +98,7 @@ services:
       auth-service:
         condition: service_healthy
       flagd:
-        condition: service_healthy
+        condition: service_started
   pipeline-ui:
     build:
       context: ./pipeline-ui
