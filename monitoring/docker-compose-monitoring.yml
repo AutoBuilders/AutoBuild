@@ -65,7 +65,7 @@ services:
       - GF_AUTH_BASIC_ENABLED=false
       - GF_INSTALL_PLUGINS=grafana-lokiexplore-app
     ports:
-      - 3001:3000/tcp
+      - 3002:3000/tcp
     volumes:
       - ${MONITORING_STACK_DIR:-.}/grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasources.yml
       - grafana_data:/var/lib/grafana

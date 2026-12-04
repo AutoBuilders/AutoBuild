@@ -13,7 +13,7 @@ This spins up all services defined in `docker-compose.yml` including `pipeline-u
 
 Runs the full stack (as above) and adds the monitoring stack (Grafana, Loki, Prometheus, Alloy) on top of it:
 ```bash
-docker compose --env-file .env.local \
+docker compose --env-file .env.local --profile full \
   -f docker-compose.yml \
   -f monitoring/docker-compose-monitoring.yml \
   -f monitoring/docker-compose-monitoring-integration.yml \
@@ -21,7 +21,7 @@ docker compose --env-file .env.local \
 ```
 
 Monitoring UIs available at:
-- Grafana: http://localhost:3001
+- Grafana: http://localhost:3002
 - Alloy: http://localhost:12345
 - Prometheus: http://localhost:9090
 
@@ -32,17 +32,17 @@ Runs only the UI and a Prism mock server — no database, Keycloak, or backend r
 docker compose --env-file .env.local --profile mock up --build -d
 ```
 
-The UI is served at http://localhost:3000. API calls are handled by the Prism mock at http://localhost:4010, driven by the OpenAPI spec. Authentication uses a local mock user instead of Keycloak.
+The UI is served at http://localhost:3001. API calls are handled by the Prism mock at http://localhost:4010, driven by the OpenAPI spec. Authentication uses a local mock user instead of Keycloak.
 
 ## Stopping
 
 ```bash
-docker compose down
+docker compose --env-file .env.local --profile full down
 ```
 
 To include the monitoring stack when tearing down:
 ```bash
-docker compose \
+docker compose --env-file .env.local --profile full \
   -f docker-compose.yml \
   -f monitoring/docker-compose-monitoring.yml \
   -f monitoring/docker-compose-monitoring-integration.yml \
