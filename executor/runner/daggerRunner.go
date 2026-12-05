@@ -3,6 +3,7 @@ package runner
 import (
 	"context"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"sort"
@@ -57,15 +58,24 @@ func (dr *DaggerRunner) StartBuild(buildCtx context.Context, pipelineDTO dto.Pip
 		exitCode, exitErr := stageContainer.ExitCode(buildCtx)
 
 		// TODO: abstract it behind a log store which for local will be simply file
-		logFile, fileErr := os.Create(mapper.StageBuildLogPath(pipelineBuildDTO.Id, stageBuild.Id))
-		if fileErr == nil {
+		logPath := mapper.StageBuildLogPath(pipelineBuildDTO.Id, stageBuild.Id)
+		logFile, fileErr := os.Create(logPath)
+		if fileErr != nil {
+			log.Printf("failed to create log file for stage %s at %s: %v", stageBuild.Id, logPath, fileErr)
+		} else {
 			if stdout != "" {
-				fmt.Fprint(logFile, stdout)
+				if _, writeErr := fmt.Fprint(logFile, stdout); writeErr != nil {
+					log.Printf("failed to write stdout for stage %s at %s: %v", stageBuild.Id, logPath, writeErr)
+				}
 			}
 			if stderr != "" {
-				fmt.Fprint(logFile, stderr)
+				if _, writeErr := fmt.Fprint(logFile, stderr); writeErr != nil {
+					log.Printf("failed to write stderr for stage %s at %s: %v", stageBuild.Id, logPath, writeErr)
+				}
 			}
-			logFile.Close()
+			if closeErr := logFile.Close(); closeErr != nil {
+				log.Printf("failed to close log file for stage %s at %s: %v", stageBuild.Id, logPath, closeErr)
+			}
 		}
 
 		stageFailed := exitErr != nil || exitCode != 0
