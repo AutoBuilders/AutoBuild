@@ -11,7 +11,7 @@ type Runner interface {
 }
 
 type PipelineBuildExecutorService struct {
-	notify func(dto.PipelineBuildDTO)
+	notify func(dto.PipelineBuildDTO) // TODO: have an error returned in case of failures
 	runner Runner
 }
 

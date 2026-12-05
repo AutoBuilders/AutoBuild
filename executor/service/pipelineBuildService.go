@@ -59,6 +59,7 @@ func (s *PipelineBuildService) DeletePipelineBuild(id uuid.UUID) error {
 		return err
 	}
 
+	// TODO: Abandoned builds stuck in in-progress status will not be removed in this way. need to add a step at the time of application startup to clean up such builds or forcefully keep their statuses to STOPPED to ensure easier cleanups.
 	if pb.CurrentState == dto.PipelineWaiting || pb.CurrentState == dto.PipelineRunning {
 		return customerror.NewInvalidOperationError("cannot delete pipeline build " + id.String() + " while it is in progress")
 	}

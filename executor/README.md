@@ -11,13 +11,13 @@ docker run \
   -e DAGGER_ENGINE_PORT=8081 \
   -v dagger-engine-cache:/var/lib/dagger \
   --restart unless-stopped \
-  registry.dagger.io/engine:v0.12.0
+  registry.dagger.io/engine:v0.21.11
 ```
 
 Script to start go service
 
 ```sh
-_DAGGER_RUNNER_HOST=tcp://localhost:8081 EXECUTOR_PROFILE=local go run main.go
+_EXPERIMENTAL_DAGGER_RUNNER_HOST=tcp://localhost:8081 EXECUTOR_PROFILE=local go run main.go
 ```
 
 ## Local Execution
