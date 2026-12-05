@@ -10,7 +10,12 @@ case "${1:-}" in
     docker compose down
     ;;
   fresh)
-    docker compose down -v
+    MONITORING_STACK_DIR="${MONITORING_STACK_DIR:-./monitoring}" \
+    docker compose \
+      -f docker-compose.yml \
+      -f monitoring/docker-compose-monitoring.yml \
+      -f monitoring/docker-compose-monitoring-integration.yml \
+      down -v
     ;;
   up-monitoring)
     MONITORING_STACK_DIR="${MONITORING_STACK_DIR:-./monitoring}" \
@@ -29,7 +34,7 @@ case "${1:-}" in
       down
     ;;
   *)
-    echo "Usage: bazel run //:docker -- {up|down|fresh|up-monitoring|down-monitoring}"
+    echo "Usage: bazel run //:docker-compose -- {up|down|fresh|up-monitoring|down-monitoring}"
     exit 1
     ;;
 esac

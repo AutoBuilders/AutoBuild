@@ -9,7 +9,7 @@ load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load")
 _SRCS = glob(
     ["src/**", "pom.xml", "checkstyle.xml", "maven-settings.xml"],
     exclude = ["target/**"],
-) + ["//apis/protobuf:protobuf_files"]
+) + ["//apis/protobuf:protobuf_files", ".mvn/wrapper/maven-wrapper.properties"]
 
 # TODO: Rename to run only unit tests (mvn test) once integration tests are separated
 # (rename SecurityConfigTest.java -> SecurityConfigIT.java + add Failsafe plugin to pom.xml).
@@ -55,7 +55,7 @@ genrule(
     srcs = _SRCS + ["mvnw"],
     outs = ["app.jar", "otel-agent.jar"],
     cmd = """
-        (cd pipeline && ./mvnw clean package -DskipTests -Pmonitoring --batch-mode -q -Dbazel.build.dir=target/bazel-jars)
+        (cd pipeline && ./mvnw clean package -DskipTests -Pmonitoring --batch-mode -q -Dbuild.dir=target/bazel-jars)
         cp pipeline/target/bazel-jars/pipeline-0.0.1-SNAPSHOT.jar $(RULEDIR)/app.jar
         cp pipeline/target/bazel-jars/agents/opentelemetry-javaagent.jar $(RULEDIR)/otel-agent.jar
     """,
