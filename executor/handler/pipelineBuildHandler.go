@@ -69,8 +69,11 @@ func (pbh *PipelineBuildHandler) HandleDeletePipelineBuild(w http.ResponseWriter
 
 	if err := pbh.srv.DeletePipelineBuild(id); err != nil {
 		var nfe *customerror.NotFoundError
+		var ioe *customerror.InvalidOperationError
 		if errors.As(err, &nfe) {
 			writeJSONError(w, nfe.Message, http.StatusNotFound)
+		} else if errors.As(err, &ioe) {
+			writeJSONError(w, ioe.Message, http.StatusUnprocessableEntity)
 		} else {
 			writeJSONError(w, "internal server error", http.StatusInternalServerError)
 		}

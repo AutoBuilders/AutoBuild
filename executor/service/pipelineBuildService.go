@@ -53,10 +53,14 @@ func (s *PipelineBuildService) GetAllPipelineBuilds() (*[]dto.PipelineBuildDTO, 
 }
 
 func (s *PipelineBuildService) DeletePipelineBuild(id uuid.UUID) error {
-	_, err := s.GetPipelineBuild(id)
+	pb, err := s.GetPipelineBuild(id)
 
 	if err != nil {
 		return err
+	}
+
+	if pb.CurrentState == dto.PipelineWaiting || pb.CurrentState == dto.PipelineRunning {
+		return customerror.NewInvalidOperationError("cannot delete pipeline build " + id.String() + " while it is in progress")
 	}
 
 	err = s.db.Delete(id)
