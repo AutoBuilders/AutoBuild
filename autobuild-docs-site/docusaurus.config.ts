@@ -44,7 +44,8 @@ const config: Config = {
           sidebarPath: "./sidebars.ts",
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
-          editUrl: "https://github.com/AutoBuilders/AutoBuild/tree/main/",
+          editUrl: ({ docPath }) =>
+            `https://github.com/AutoBuilders/AutoBuild/edit/main/autobuild-docs/${docPath}`,
         },
         theme: {
           customCss: "./src/css/custom.css",
@@ -138,7 +139,7 @@ const config: Config = {
               href: "https://www.linkedin.com/in/meenakshi-sarkar/",
             },
             {
-              label: "BaiBhab",
+              label: "Baibhab",
               href: "https://www.linkedin.com/in/baibhab-dey-mldeveloper/",
             },
             {
@@ -155,7 +156,7 @@ const config: Config = {
             },
             {
               label: "Swastika",
-              href: "https://www.linkedin.com/in/",
+              href: "https://www.linkedin.com/in/swastika-naha-7b0298263/",
             },
             {
               label: "Wusat",
