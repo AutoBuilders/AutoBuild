@@ -29,6 +29,10 @@ func (s *StageBuildLogsService) GetStageBuildLogs(id uuid.UUID) (map[string]stri
 		return nil, errors.New("unexpected error finding StageBuild with id " + id.String())
 	}
 
+	if sb.CurrentState == entity.StageStopped {
+		return map[string]string{"log": ""}, nil
+	}
+
 	logs, err := readLogFile(sb)
 	if err != nil {
 		return nil, err
