@@ -22,7 +22,7 @@ npm run generate:clean-client-code
 |---|---|
 | `npm run local-e2e` | Vite dev server using `.env.local-e2e` (connects to real local backend + Keycloak) |
 | `npm run local-with-mock` | Vite dev server with mocked API (no backend required) |
-| `npm run production` | Build + preview with production settings |
+| `npm run production` | Build + preview with production settings (requires `VITE_IDP=keycloak` and other env vars — set via shell or a `.env` file) |
 
 ## Environment Files
 
@@ -33,10 +33,28 @@ npm run generate:clean-client-code
 
 ## ESLint
 
-For type-aware lint rules in production applications, update `eslint.config.js` to extend `tseslint.configs.recommendedTypeChecked` and set `parserOptions.project`:
+For type-aware lint rules in production applications, add a typed config entry to `eslint.config.js` alongside the existing rules:
 
 ```js
 export default defineConfig([
+  globalIgnores(["dist", "./src/components/ui/", "./src/gen", "./test"]),
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      ecmaVersion: 2020,
+      globals: globals.browser,
+    },
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  },
+  // Add this for type-aware linting:
   {
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.recommendedTypeChecked],
