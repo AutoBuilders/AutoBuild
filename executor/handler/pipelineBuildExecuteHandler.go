@@ -12,20 +12,25 @@ import (
 
 // TODO: It should be only available for local profiles as this payload should be read from message queue
 
+// PipelineBuildExecutorService is the interface the execute handler uses to start a pipeline build.
 type PipelineBuildExecutorService interface {
 	StartBuild(buildCtx context.Context, pipelineDTO dto.PipelineDTO) (dto.PipelineBuildDTO, bool)
 }
 
+// PipelineBuildExecuteHandler handles HTTP requests that trigger a pipeline build execution.
 type PipelineBuildExecuteHandler struct {
 	srv PipelineBuildExecutorService
 }
 
+// NewPipelineExecuteHandler creates a PipelineBuildExecuteHandler wired to the given executor service.
 func NewPipelineExecuteHandler(pipelineBuildExecutorService *service.PipelineBuildExecutorService) *PipelineBuildExecuteHandler {
 	return &PipelineBuildExecuteHandler{
 		srv: pipelineBuildExecutorService,
 	}
 }
 
+// HandleExecutePipeline accepts a PipelineDTO, validates it, runs the build synchronously,
+// and returns the final PipelineBuildDTO or an error response.
 func (h *PipelineBuildExecuteHandler) HandleExecutePipeline(w http.ResponseWriter, r *http.Request) {
 	pipelineDTO, shouldReturn := parsePayload(r, w)
 	if shouldReturn {

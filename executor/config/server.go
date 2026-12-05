@@ -6,6 +6,8 @@ import (
 	"time"
 )
 
+// InitServer creates and returns an HTTP server bound to localhost on the port
+// specified by the EXECUTOR_PORT environment variable.
 func InitServer(mux *http.ServeMux) (string, *http.Server) {
 	// Configure server settings explicitly
 	serverAddr := "127.0.0.1:" + os.Getenv("EXECUTOR_PORT")

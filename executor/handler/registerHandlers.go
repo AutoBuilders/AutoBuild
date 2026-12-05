@@ -24,6 +24,7 @@ func writeJSONError(w http.ResponseWriter, msg string, status int) {
 	json.NewEncoder(w).Encode(map[string]string{"error": msg})
 }
 
+// RegisterHandlers wires all HTTP routes to their handlers on the given mux.
 func RegisterHandlers(mux *http.ServeMux, repo *repository.PipelineBuildRepository) {
 	//TODO: Block it behind local profile.. it should be only activated for local profile
 	// mux.HandleFunc(executePipelineHttpMethod+" "+executePipelineUrl, handleExecutePipeline(repo))

@@ -10,6 +10,9 @@ import (
 
 var validProfiles = [1]string{"local"}
 
+// LoadProfile loads the environment variables for the given application profile.
+// The profile is read from the EXECUTOR_PROFILE environment variable.
+// Valid profiles are defined in validProfiles. The corresponding .env.<profile> file is loaded via godotenv.
 func LoadProfile() {
 	appProfile := os.Getenv("EXECUTOR_PROFILE")
 

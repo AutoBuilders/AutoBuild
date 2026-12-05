@@ -1,5 +1,6 @@
 package dto
 
+// StageExecutionState represents the lifecycle state of an individual stage build.
 type StageExecutionState string
 
 const (
@@ -11,6 +12,7 @@ const (
 )
 
 
+// PipelineExecutionState represents the lifecycle state of a pipeline build.
  type PipelineExecutionState string
 
  const (

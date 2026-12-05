@@ -5,6 +5,7 @@ import (
 	"gorm.io/gorm"
 )
 
+// PipelineExecutionState represents the lifecycle state of a pipeline build record.
 type PipelineExecutionState string
 
 const (
@@ -14,6 +15,7 @@ const (
 	PipelineFailed  PipelineExecutionState = "FAILED"
 )
 
+// StageExecutionState represents the lifecycle state of an individual stage build record.
 type StageExecutionState string
 
 const (
@@ -24,6 +26,7 @@ const (
 	StageStopped StageExecutionState = "STOPPED"
 )
 
+// StageBuild is the GORM entity that persists the execution record of a single pipeline stage.
 type StageBuild struct {
 	ID           uuid.UUID           `gorm:"type:uuid;primaryKey"`
 	StageID      uuid.UUID           `gorm:"type:uuid;not null;column:stage_id"`
@@ -43,11 +46,13 @@ func (s *StageBuild) BeforeCreate(tx *gorm.DB) error {
 	return nil
 }
 
+// PipelineStageBuild is the join-table entity that links a PipelineBuild to its StageBuild records.
 type PipelineStageBuild struct {
 	PipelineBuildID uuid.UUID `gorm:"type:uuid;primaryKey;column:pipeline_build_id;constraint:OnDelete:CASCADE;"`
 	StageBuildID    uuid.UUID `gorm:"type:uuid;primaryKey;column:stage_build_id;constraint:OnDelete:CASCADE;"`
 }
 
+// PipelineBuild is the GORM entity that persists the execution record of a full pipeline run.
 type PipelineBuild struct {
 	ID           uuid.UUID              `gorm:"type:uuid;primaryKey"`
 	PipelineID   uuid.UUID              `gorm:"type:uuid;not null;column:pipeline_id"`

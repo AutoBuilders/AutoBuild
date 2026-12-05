@@ -16,6 +16,7 @@ func StageBuildLogPath(pipelineBuildID, stageBuildID uuid.UUID) string {
 	return filepath.Join(logDir, pipelineBuildID.String(), stageBuildID.String()+".log")
 }
 
+// StageBuildToDTO converts a StageBuild entity to a StageBuildDTO.
 func StageBuildToDTO(sb entity.StageBuild, stageName string) dto.StageBuildDTO {
 	return dto.StageBuildDTO{
 		Id:           sb.ID,
@@ -26,6 +27,8 @@ func StageBuildToDTO(sb entity.StageBuild, stageName string) dto.StageBuildDTO {
 	}
 }
 
+// StageBuildFromDTO converts a StageBuildDTO to a StageBuild entity.
+// The log file path is derived from the pipeline build ID and stage build ID.
 func StageBuildFromDTO(d dto.StageBuildDTO, pipelineBuildID uuid.UUID) entity.StageBuild {
 	return entity.StageBuild{
 		ID:           d.Id,
@@ -37,6 +40,7 @@ func StageBuildFromDTO(d dto.StageBuildDTO, pipelineBuildID uuid.UUID) entity.St
 	}
 }
 
+// PipelineBuildToDTO converts a PipelineBuild entity to a PipelineBuildDTO.
 func PipelineBuildToDTO(pb entity.PipelineBuild) dto.PipelineBuildDTO {
 	stageBuilds := make([]dto.StageBuildDTO, len(pb.StageBuilds))
 	for i, sb := range pb.StageBuilds {
@@ -51,6 +55,7 @@ func PipelineBuildToDTO(pb entity.PipelineBuild) dto.PipelineBuildDTO {
 	}
 }
 
+// PipelineBuildFromDTO converts a PipelineBuildDTO to a PipelineBuild entity.
 func PipelineBuildFromDTO(d dto.PipelineBuildDTO) entity.PipelineBuild {
 	stageBuilds := make([]entity.StageBuild, len(d.StageBuilds))
 	for i, sb := range d.StageBuilds {

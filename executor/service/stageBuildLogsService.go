@@ -12,14 +12,18 @@ import (
 	"gorm.io/gorm"
 )
 
+// StageBuildLogsService retrieves log output for stage builds.
 type StageBuildLogsService struct {
 	db *repository.PipelineBuildRepository
 }
 
+// NewStageBuildLogsService creates a StageBuildLogsService backed by the given repository.
 func NewStageBuildLogsService(db *repository.PipelineBuildRepository) *StageBuildLogsService {
 	return &StageBuildLogsService{db: db}
 }
 
+// GetStageBuildLogs returns the log output for a stage build.
+// Returns an empty log for STOPPED stages. Returns NotFoundError if the stage build does not exist.
 func (s *StageBuildLogsService) GetStageBuildLogs(id uuid.UUID) (map[string]string, error) {
 	sb, err := s.db.FindStageBuildByID(id)
 	if err != nil {

@@ -15,16 +15,22 @@ import (
 	"github.com/google/uuid"
 )
 
+// DaggerRunner executes pipeline builds inside Dagger containers.
 type DaggerRunner struct {
 	client *dagger.Client
 }
 
+// NewDaggerRunner creates a DaggerRunner using the provided Dagger client.
 func NewDaggerRunner(client *dagger.Client) *DaggerRunner {
 	return &DaggerRunner{
 		client: client,
 	}
 }
 
+// StartBuild executes the pipeline stages in order inside a Dagger container.
+// Stages are sorted by StageOrder before execution. If a stage fails, all subsequent stages
+// are marked STOPPED. The notify callback is called on every state transition.
+// Returns the final PipelineBuildDTO and true if any stage failed.
 func (dr *DaggerRunner) StartBuild(buildCtx context.Context, pipelineDTO dto.PipelineDTO, notify func(dto.PipelineBuildDTO)) (dto.PipelineBuildDTO, bool) {
 	container, pipelineBuildDTO, anyStageBuildFailed, err := dr.initBuild(dr.client, pipelineDTO, notify)
 	if err != nil {

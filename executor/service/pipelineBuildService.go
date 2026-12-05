@@ -12,16 +12,19 @@ import (
 	"gorm.io/gorm"
 )
 
+// PipelineBuildService provides query and deletion operations for pipeline build records.
 type PipelineBuildService struct {
 	db *repository.PipelineBuildRepository
 }
 
+// NewPipelineBuildService creates a PipelineBuildService backed by the given repository.
 func NewPipelineBuildService(db *repository.PipelineBuildRepository) *PipelineBuildService {
 	return &PipelineBuildService{
 		db: db,
 	}
 }
 
+// GetPipelineBuild retrieves a PipelineBuild by ID. Returns NotFoundError if the build does not exist.
 func (s *PipelineBuildService) GetPipelineBuild(id uuid.UUID) (*dto.PipelineBuildDTO, error) {
 	pb, err := s.db.FindByID(id)
 
@@ -37,6 +40,7 @@ func (s *PipelineBuildService) GetPipelineBuild(id uuid.UUID) (*dto.PipelineBuil
 	return &pbDto, nil
 }
 
+// GetAllPipelineBuilds retrieves all PipelineBuilds.
 func (s *PipelineBuildService) GetAllPipelineBuilds() (*[]dto.PipelineBuildDTO, error) {
 	pbs, err := s.db.FindAll()
 
@@ -52,6 +56,8 @@ func (s *PipelineBuildService) GetAllPipelineBuilds() (*[]dto.PipelineBuildDTO, 
 	return &dtos, nil
 }
 
+// DeletePipelineBuild deletes a PipelineBuild by ID.
+// Returns NotFoundError if the build does not exist, or InvalidOperationError if the build is currently in progress.
 func (s *PipelineBuildService) DeletePipelineBuild(id uuid.UUID) error {
 	pb, err := s.GetPipelineBuild(id)
 

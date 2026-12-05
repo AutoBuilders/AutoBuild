@@ -9,18 +9,19 @@ import (
 	"github.com/google/uuid"
 )
 
-// TODO: extract into service layer
-
+// PipelineBuildService is the interface the build handler uses to query and delete pipeline builds.
 type PipelineBuildService interface {
 	GetPipelineBuild(id uuid.UUID) (*dto.PipelineBuildDTO, error)
 	GetAllPipelineBuilds() (*[]dto.PipelineBuildDTO, error)
 	DeletePipelineBuild(id uuid.UUID) error
 }
 
+// PipelineBuildHandler handles HTTP requests for retrieving and deleting pipeline builds.
 type PipelineBuildHandler struct {
 	srv PipelineBuildService
 }
 
+// NewPipelineBuildHandler creates a PipelineBuildHandler wired to the given service.
 func NewPipelineBuildHandler(srv PipelineBuildService) *PipelineBuildHandler {
 	pipelineBuildHandler := &PipelineBuildHandler{
 		srv: srv,
@@ -29,6 +30,7 @@ func NewPipelineBuildHandler(srv PipelineBuildService) *PipelineBuildHandler {
 	return pipelineBuildHandler
 }
 
+// HandleGetPipelineBuild retrieves a single PipelineBuild by ID from the path parameter.
 func (pbh *PipelineBuildHandler) HandleGetPipelineBuild(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(r.PathValue("pipelineBuildId"))
 	if err != nil {
@@ -50,6 +52,7 @@ func (pbh *PipelineBuildHandler) HandleGetPipelineBuild(w http.ResponseWriter, r
 	writeJSON(w, pb)
 }
 
+// HandleGetAllPipelineBuilds retrieves all PipelineBuilds.
 func (pbh *PipelineBuildHandler) HandleGetAllPipelineBuilds(w http.ResponseWriter, r *http.Request) {
 	pbs, err := pbh.srv.GetAllPipelineBuilds()
 	if err != nil {
@@ -60,6 +63,8 @@ func (pbh *PipelineBuildHandler) HandleGetAllPipelineBuilds(w http.ResponseWrite
 	writeJSON(w, pbs)
 }
 
+// HandleDeletePipelineBuild deletes a PipelineBuild by ID.
+// Returns 404 if not found, 422 if the build is currently in progress.
 func (pbh *PipelineBuildHandler) HandleDeletePipelineBuild(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(r.PathValue("pipelineBuildId"))
 	if err != nil {
