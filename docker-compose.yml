@@ -13,10 +13,10 @@ services:
     image: mysql:8.0
     container_name: mysql-db
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
       MYSQL_DATABASE: pipeline
-      MYSQL_USER: ${DB_USERNAME:-}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
     ports:
       - "3306:3306"
     volumes:
@@ -34,10 +34,10 @@ services:
     environment:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
-      KC_DB: ${DB:-}
-      KC_DB_URL: ${DB_URL:-}
-      KC_DB_USERNAME: ${DB_USERNAME:-}
-      KC_DB_PASSWORD: ${DB_PASSWORD:-}
+      KC_DB: ${DB}
+      KC_DB_URL: ${DB_URL}
+      KC_DB_USERNAME: ${DB_USERNAME}
+      KC_DB_PASSWORD: ${DB_PASSWORD}
       KC_HOSTNAME: http://localhost:8180
       KC_HOSTNAME_STRICT: false
       KC_HEALTH_ENABLED: true
@@ -47,7 +47,7 @@ services:
       - "8180:8080"
     command: start-dev --import-realm
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"status\": \"UP\"' <&3"]
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\": \"UP\"' <&3"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -80,9 +80,9 @@ services:
     container_name: pipeline-app
     environment:
       SPRING_PROFILES_ACTIVE: demo
-      DB_URL: ${DB_URL:-}
-      DB_USER: ${DB_USERNAME:-}
-      DB_PASSWORD: ${DB_PASSWORD:-}
+      DB_URL: ${DB_URL}
+      DB_USER: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
       AUTH_HOST: auth-service
       AUTH_PORT: 8080
       OTEL_SERVICE_NAME: pipeline-app
@@ -95,6 +95,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+
     volumes:
       - pipeline_scripts:/app/pipeline_scripts
       - pipeline_build_logs:/app/pipeline_build_logs
@@ -107,21 +108,16 @@ services:
         condition: service_healthy
       flagd:
         condition: service_started
-  mock-api:
-    image: stoplight/prism:5
-    profiles:
-      - mock
-    command: mock /spec/pipeline-service.yaml -h 0.0.0.0 --dynamic --multiprocess=false
-    volumes:
-      - ./apis/openapi-spec/pipeline-service.yaml:/spec/pipeline-service.yaml
-    ports:
-      - "4010:4010"
-    networks:
-      - app
   pipeline-ui:
     build:
       context: .
       dockerfile: pipeline-ui/Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8080/api/v1
+        VITE_IDP: keycloak
+        VITE_KC_URL: http://localhost:8180
+        VITE_KC_REALM: SpringBootRealm
+        VITE_KC_CLIENTID: pipeline-app
     image: pipeline-ui
     ports:
       - "3000:3000"
@@ -129,19 +125,4 @@ services:
       - app
     depends_on:
       pipeline-app:
-        condition: service_started
-  pipeline-ui-mock:
-    build:
-      context: .
-      dockerfile: pipeline-ui/Dockerfile
-      args:
-        VITE_API_BASE_URL: ${MOCK_API_BASE_URL}
-        VITE_IDP: mock
-    profiles:
-      - mock
-    ports:
-      - "3000:3000"
-    networks:
-      - app
-    depends_on:
-      - mock-api
+        condition: service_healthy
