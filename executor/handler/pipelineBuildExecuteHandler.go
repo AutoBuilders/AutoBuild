@@ -54,5 +54,24 @@ func parsePayload(r *http.Request, w http.ResponseWriter) (dto.PipelineDTO, bool
 		return dto.PipelineDTO{}, true
 	}
 
+	if validationErr := validatePipelineDTO(pipelineDTO); validationErr != "" {
+		writeJSONError(w, validationErr, http.StatusBadRequest)
+		return dto.PipelineDTO{}, true
+	}
+
 	return pipelineDTO, false
+}
+
+func validatePipelineDTO(p dto.PipelineDTO) string {
+	seen := make(map[int]bool, len(p.Stages))
+	for _, stage := range p.Stages {
+		if stage.StageOrder < 0 {
+			return fmt.Sprintf("stage %q has invalid stageOrder %d", stage.Name, stage.StageOrder)
+		}
+		if seen[stage.StageOrder] {
+			return fmt.Sprintf("duplicate stageOrder %d", stage.StageOrder)
+		}
+		seen[stage.StageOrder] = true
+	}
+	return ""
 }

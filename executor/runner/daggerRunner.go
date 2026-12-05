@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 
 	"dagger.io/dagger"
 
@@ -35,19 +36,19 @@ func (dr *DaggerRunner) StartBuild(buildCtx context.Context, pipelineDTO dto.Pip
 	for i, stage := range pipelineDTO.Stages {
 		stageBuild := &pipelineBuildDTO.StageBuilds[i]
 
-		stageBuild.CurrentState = dto.StageRunning
-		notify(pipelineBuildDTO)
-
 		if anyStageBuildFailed {
 			stageBuild.CurrentState = dto.StageStopped
 			notify(pipelineBuildDTO)
 			continue
 		}
 
+		stageBuild.CurrentState = dto.StageRunning
+		notify(pipelineBuildDTO)
+
 		scriptPath := fmt.Sprintf("/tmp/script_%s.sh", stage.Name)
 		stageContainer := container.WithNewFile(scriptPath, stage.Command, dagger.ContainerWithNewFileOpts{
 			Permissions: 0755,
-		}).WithExec([]string{"sh", scriptPath}, dagger.ContainerWithExecOpts{
+		}).WithExec([]string{"sh", "-e", scriptPath}, dagger.ContainerWithExecOpts{
 			Expect: dagger.ReturnTypeAny,
 		})
 
@@ -93,6 +94,9 @@ func (dr *DaggerRunner) StartBuild(buildCtx context.Context, pipelineDTO dto.Pip
 func (dr *DaggerRunner) initBuild(client *dagger.Client, pipelineDTO dto.PipelineDTO, notify func(dto.PipelineBuildDTO)) (*dagger.Container, dto.PipelineBuildDTO, bool, error) {
 	container := client.Container().From("alpine").WithWorkdir("/src")
 
+	sort.Slice(pipelineDTO.Stages, func(i, j int) bool {
+		return pipelineDTO.Stages[i].StageOrder < pipelineDTO.Stages[j].StageOrder
+	})
 	pipelineBuildDTO := initializePipelineBuild(pipelineDTO)
 	notify(pipelineBuildDTO)
 
