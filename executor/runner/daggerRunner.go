@@ -9,6 +9,7 @@ import (
 	"dagger.io/dagger"
 
 	"github.com/AutoBuilders/AutoBuild/executor/dto"
+	"github.com/AutoBuilders/AutoBuild/executor/mapper"
 	"github.com/google/uuid"
 )
 
@@ -55,7 +56,7 @@ func (dr *DaggerRunner) StartBuild(buildCtx context.Context, pipelineDTO dto.Pip
 		exitCode, exitErr := stageContainer.ExitCode(buildCtx)
 
 		// TODO: abstract it behind a log store which for local will be simply file
-		logFile, fileErr := os.Create(stageBuild.LogPath)
+		logFile, fileErr := os.Create(mapper.StageBuildLogPath(pipelineBuildDTO.Id, stageBuild.Id))
 		if fileErr == nil {
 			if stdout != "" {
 				fmt.Fprint(logFile, stdout)
@@ -98,11 +99,6 @@ func (dr *DaggerRunner) initBuild(client *dagger.Client, pipelineDTO dto.Pipelin
 	logDir := filepath.Join("..", "pipeline_build_logs", pipelineBuildDTO.Id.String())
 	if err := os.MkdirAll(logDir, 0755); err != nil {
 		return nil, pipelineBuildDTO, false, fmt.Errorf("failed to create log directory: %w", err)
-	}
-
-	for i := range pipelineBuildDTO.StageBuilds {
-		stageBuild := &pipelineBuildDTO.StageBuilds[i]
-		stageBuild.LogPath = filepath.Join(logDir, stageBuild.Id.String()+".log")
 	}
 
 	pipelineBuildDTO.CurrentState = dto.PipelineRunning

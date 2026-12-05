@@ -1,9 +1,20 @@
 package mapper
 
 import (
+	"path/filepath"
+
 	"github.com/AutoBuilders/AutoBuild/executor/dto"
 	"github.com/AutoBuilders/AutoBuild/executor/entity"
+	"github.com/google/uuid"
 )
+
+// logDir is relative to the executor binary location, matching the convention in daggerRunner.go.
+const logDir = "../pipeline_build_logs"
+
+// StageBuildLogPath returns the conventional log file path for a stage build.
+func StageBuildLogPath(pipelineBuildID, stageBuildID uuid.UUID) string {
+	return filepath.Join(logDir, pipelineBuildID.String(), stageBuildID.String()+".log")
+}
 
 func StageBuildToDTO(sb entity.StageBuild, stageName string) dto.StageBuildDTO {
 	return dto.StageBuildDTO{
@@ -15,14 +26,14 @@ func StageBuildToDTO(sb entity.StageBuild, stageName string) dto.StageBuildDTO {
 	}
 }
 
-func StageBuildFromDTO(d dto.StageBuildDTO) entity.StageBuild {
+func StageBuildFromDTO(d dto.StageBuildDTO, pipelineBuildID uuid.UUID) entity.StageBuild {
 	return entity.StageBuild{
 		ID:           d.Id,
 		StageID:      d.StageId,
 		StageName:    d.StageName,
 		StageOrder:   d.StageOrder,
 		CurrentState: entity.StageExecutionState(d.CurrentState),
-		LogPath:      d.LogPath,
+		LogPath:      StageBuildLogPath(pipelineBuildID, d.Id),
 	}
 }
 
@@ -43,7 +54,7 @@ func PipelineBuildToDTO(pb entity.PipelineBuild) dto.PipelineBuildDTO {
 func PipelineBuildFromDTO(d dto.PipelineBuildDTO) entity.PipelineBuild {
 	stageBuilds := make([]entity.StageBuild, len(d.StageBuilds))
 	for i, sb := range d.StageBuilds {
-		stageBuilds[i] = StageBuildFromDTO(sb)
+		stageBuilds[i] = StageBuildFromDTO(sb, d.Id)
 	}
 	return entity.PipelineBuild{
 		ID:           d.Id,
