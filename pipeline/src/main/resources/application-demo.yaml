@@ -5,18 +5,13 @@ spring:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
-    driverClassName: com.mysql.cj.jdbc.Driver
+    driver-class-name: ${DB_DRIVER:}
 
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.MySQL8Dialect
-  h2:
-    console:
-      enabled: false
+    database-platform: ${DB_DIALECT:}
 
   security:
     oauth2:
@@ -24,10 +19,6 @@ spring:
         jwt:
           issuer-uri: http://${AUTH_HOST}:${AUTH_PORT}/realms/SpringBootRealm
           jwk-set-uri: http://${AUTH_HOST}:${AUTH_PORT}/realms/SpringBootRealm/protocol/openid-connect/certs
-
-  autoconfigure:
-    exclude:
-    - org.springframework.boot.autoconfigure.h2.H2ConsoleAutoConfiguration
 
 feature-flags:
   provider:
