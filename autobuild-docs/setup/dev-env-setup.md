@@ -13,7 +13,7 @@ Ensure you have atleast JAVA 17, Node 22 and Apache Maven 3.9 installed and conf
     npm ci
     ```
 See [Local Backend Execution](./backend/local-backend-execution.md) for running the application locally.
-See [Running Backend Container](./backend/running-backend-containers.md) for running containerized backend with db.
+See [Running Containers](./running-fullstack-containers.md) for running the full containerized stack.
 
 For the ease of local development install [VS Code](https://code.visualstudio.com/) and the following extensions,
 1. [JAVA Extension Pack](https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack)
