@@ -21,6 +21,8 @@ reviews:
     - "pipeline-ui/**"
     - "!**/package-lock.json"
     - "!MODULE.bazel.lock"
+    - "!**/*.svg"
+    - "!**/*.excalidraw"
 
   # TODO: Per-module review strictness and domain-specific rules
   # path_instructions:
