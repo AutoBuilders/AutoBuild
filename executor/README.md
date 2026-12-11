@@ -12,6 +12,7 @@ docker run \
   -v dagger-engine-cache:/var/lib/dagger \
   --restart unless-stopped \
   registry.dagger.io/engine:v0.21.11
+  --addr tcp://0.0.0.0:8081
 ```
 
 Script to start go service
