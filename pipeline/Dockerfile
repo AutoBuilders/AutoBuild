@@ -1,7 +1,7 @@
 #
 # Dev build stage
 #
-FROM maven:3.9.6-eclipse-temurin-17 AS build
+FROM maven:3.10.2-eclipse-temurin-17 AS build
 WORKDIR /home/app
 COPY pipeline/pom.xml .
 COPY pipeline/src ./src
@@ -11,7 +11,7 @@ RUN mvn clean package -DskipTests
 #
 # Monitoring build stage
 #
-FROM maven:3.9.6-eclipse-temurin-17 AS build-monitoring
+FROM maven:3.10.2-eclipse-temurin-17 AS build-monitoring
 WORKDIR /home/app
 COPY pipeline/pom.xml .
 COPY pipeline/src ./src
