@@ -100,8 +100,8 @@ const config: Config = {
               to: "/docs/setup/backend/local-backend-execution",
             },
             {
-              label: "Running Containers",
-              to: "/docs/setup/backend/running-backend-containers",
+              label: "Running Fullstack Containers",
+              to: "/docs/setup/running-fullstack-containers",
             },
           ],
         },
