@@ -3,7 +3,6 @@ services:
     build:
       context: .
       dockerfile: pipeline/Dockerfile
-      target: dev
   pipeline-ui:
     build:
       context: .

@@ -32,6 +32,8 @@ services:
       AUTH_PORT: 8080
       OTEL_SERVICE_NAME: pipeline-app
       FEATURE_PROVIDER_URI: http://flagd:8016
+
+      OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-true}
     ports:
       - "8080:8080"
     healthcheck:
