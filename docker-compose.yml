@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
 
 volumes:
-  mysql_data:
   pipeline_scripts:
   pipeline_build_logs:
 
@@ -9,56 +8,56 @@ networks:
   app:
 
 services:
-  mysql-db:
-    image: mysql:8.0
-    container_name: mysql-db
-    environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-      MYSQL_DATABASE: pipeline
-      MYSQL_USER: ${DB_USERNAME}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-    ports:
-      - "3306:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
-    networks:
-      - app
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-  auth-service:
-    image: quay.io/keycloak/keycloak:26.2.5
-    container_name: auth-service
-    environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-      KC_DB: ${DB}
-      KC_DB_URL: ${DB_URL}
-      KC_DB_USERNAME: ${DB_USERNAME}
-      KC_DB_PASSWORD: ${DB_PASSWORD}
-      KC_HOSTNAME: http://localhost:8180
-      KC_HOSTNAME_STRICT: false
-      KC_HEALTH_ENABLED: true
-
-      KC_LOG_CONSOLE_FORMAT: "%d{yyyy-MM-dd HH:mm:ss} [%t] %-5p %c trace_id=%X{traceId} span_id=%X{spanId} - %s%e%n"
-    ports:
-      - "8180:8080"
-    command: start-dev --import-realm
-    healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\": \"UP\"' <&3"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 20s
-    volumes:
-      - ./keycloak-realm.json:/opt/keycloak/data/import/realm.json
-    networks:
-      - app
-    depends_on:
-      mysql-db:
-        condition: service_healthy
+  # mysql-db:
+  #   image: mysql:8.0
+  #   container_name: mysql-db
+  #   environment:
+  #     mysql_root_password: ${db_root_password}
+  #     mysql_database: pipeline
+  #     mysql_user: ${db_username}
+  #     mysql_password: ${db_password}
+  #   ports:
+  #     - "3306:3306"
+  #   volumes:
+  #     - mysql_data:/var/lib/mysql
+  #   networks:
+  #     - app
+  #   healthcheck:
+  #     test: ["cmd", "mysqladmin", "ping", "-h", "localhost"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 10
+  # auth-service:
+  #   image: quay.io/keycloak/keycloak:26.2.5
+  #   container_name: auth-service
+  #   environment:
+  #     KEYCLOAK_ADMIN: admin
+  #     KEYCLOAK_ADMIN_PASSWORD: admin
+  #     KC_DB: ${DB}
+  #     KC_DB_URL: ${DB_URL}
+  #     KC_DB_USERNAME: ${DB_USERNAME}
+  #     KC_DB_PASSWORD: ${DB_PASSWORD}
+  #     KC_HOSTNAME: http://localhost:8180
+  #     KC_HOSTNAME_STRICT: false
+  #     KC_HEALTH_ENABLED: true
+  #
+  #     KC_LOG_CONSOLE_FORMAT: "%d{yyyy-MM-dd HH:mm:ss} [%t] %-5p %c trace_id=%X{traceId} span_id=%X{spanId} - %s%e%n"
+  #   ports:
+  #     - "8180:8080"
+  #   command: start-dev --import-realm
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\": \"UP\"' <&3"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 20s
+  #   volumes:
+  #     - ./keycloak-realm.json:/opt/keycloak/data/import/realm.json
+  #   networks:
+  #     - app
+  #   depends_on:
+  #     mysql-db:
+  #       condition: service_healthy
   flagd:
     image: ghcr.io/open-feature/flagd:latest
     container_name: flagd
