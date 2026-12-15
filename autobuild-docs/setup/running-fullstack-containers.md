@@ -12,18 +12,13 @@ Services available at:
 - Pipeline API: http://localhost:8080
 - Keycloak: http://localhost:8180
 
-This build uses the `dev` target — a lighter image without the OpenTelemetry agent.
+The pipeline app image includes the OpenTelemetry Java agent. It is enabled by default (`OTEL_SDK_DISABLED=false` in `.env.local`); set it to `true` to disable it. Without a telemetry backend (i.e. without the monitoring stack), you may see connection errors in the app logs.
 
 ## App stack + monitoring
 
-Runs all backend services and adds the monitoring stack (Grafana, Loki, Prometheus, Alloy). The pipeline app is rebuilt with the `monitoring` target, which includes the OpenTelemetry Java agent:
+Runs all backend services and adds the monitoring stack (Grafana, Loki, Prometheus, Alloy). The pipeline app will export traces and metrics to Alloy:
 ```bash
-MONITORING_STACK_DIR=./monitoring \
-docker compose --env-file .env.local \
-  -f docker-compose.yml \
-  -f monitoring/docker-compose-monitoring.yml \
-  -f monitoring/docker-compose-monitoring-integration.yml \
-  up -d --build --wait
+docker compose --env-file .env.local --env-file deploy/compose/stacks/monitoring/.env.local up -d --build --wait
 ```
 
 Monitoring UIs available at:
@@ -39,11 +34,7 @@ docker compose down
 
 To include the monitoring stack when tearing down:
 ```bash
-docker compose \
-  -f docker-compose.yml \
-  -f monitoring/docker-compose-monitoring.yml \
-  -f monitoring/docker-compose-monitoring-integration.yml \
-  down
+docker compose --env-file .env.local --env-file deploy/compose/stacks/monitoring/.env.local down
 ```
 
 ## Fresh instance
