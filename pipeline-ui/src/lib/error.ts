@@ -84,6 +84,7 @@ export const ERROR_MAP: Record<string, ErrorType> = {
     }
 };
 
+
 export function getError(key: string): ErrorType {
     return ERROR_MAP[key] ?? {
         title: "Something went wrong",

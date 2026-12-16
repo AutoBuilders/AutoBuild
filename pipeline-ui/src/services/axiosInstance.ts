@@ -1,7 +1,7 @@
 import axios from "axios";
 import { idp } from "../config/authConfig";
 import { useErrorStore } from "../store/errorStore";
-import { getError } from "../lib/error";
+import { getError, ERROR_MAP } from "../lib/error";
 
 const axiosInstance = axios.create();
 
@@ -13,13 +13,6 @@ axiosInstance.interceptors.request.use((config) => {
   }
   return config;
 });
-
-const STATUS_ERROR_KEY: Record<number, string> = {
-  401: "UNAUTHORIZED",
-  408: "REQUEST_TIMEOUT",
-  440: "SESSION_EXPIRED",
-  503: "NETWORK_ERROR",
-};
 
 /**
  * Axios response interceptor to handle errors globally.
@@ -36,7 +29,9 @@ axiosInstance.interceptors.response.use(
     const status: number | undefined = error.response?.status;
     const serverMessage: string | undefined = error.response?.data?.detail;
 
-    const errorKey = !error.response ? "NETWORK_ERROR" : (status ? STATUS_ERROR_KEY[status] ?? "UNKNOWN_ERROR" : "UNKNOWN_ERROR");
+    const errorKey = !error.response
+      ? "NETWORK_ERROR"
+      : Object.keys(ERROR_MAP).find(key => ERROR_MAP[key].code === status) ?? "UNKNOWN_ERROR";
     const base = getError(errorKey);
 
     // This is duplicated for now to have the error message from the backend.

@@ -99,6 +99,7 @@ export default function BuildsRunningPage() {
         setBuild(data);
       } catch (err) {
         console.error("[ERROR]:", ERROR_MAP.ERROR_FETCHING_BUILD.title, { buildId }, err);
+        clearInterval(intervalId)
       }
     }, 3000);
 
@@ -135,6 +136,7 @@ export default function BuildsRunningPage() {
     return () => es.close();
   }, [build?.currentState, id]);
 
+  //TODO: Replace with an actual loading screen
   if (!build) return (
     <div>
       <NavBar />
