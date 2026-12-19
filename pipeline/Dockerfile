@@ -11,7 +11,7 @@ RUN mvn clean package -DskipTests -Pmonitoring
 #
 # Monitoring runtime target
 #
-FROM eclipse-temurin:17-jdk-jammy 
+FROM eclipse-temurin:25-jdk-jammy 
 WORKDIR /app
 COPY --from=build /home/app/target/pipeline*.jar app.jar
 COPY --from=build /home/app/target/agents/opentelemetry-javaagent.jar otel-agent.jar
