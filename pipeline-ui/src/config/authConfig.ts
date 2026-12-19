@@ -25,4 +25,4 @@ if (isKeycloak) {
     });
 }
 
-export {idp};
+export { idp };

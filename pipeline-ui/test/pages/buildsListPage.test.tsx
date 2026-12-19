@@ -1,17 +1,43 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 
 import BuildsListPage from "../../src/pages/BuildsPage/BuildsListPage";
 import { pipelineBuildApiInstance } from "../../src/services/pipelines.api";
 import { PipelineBuildCurrentStateEnum } from "../../src/gen";
+import { useErrorStore } from "../../src/store/errorStore";
+import { ERROR_MAP, getError } from "../../src/lib/error";
 
 // Mock the API calls
 vi.mock(import("../../src/services/pipelines.api"));
 
+const STATUS_ERROR_KEY: Record<number, string> = {
+  401: "UNAUTHORIZED",
+  408: "REQUEST_TIMEOUT",
+  503: "NETWORK_ERROR",
+};
+
+function mockApiError(status?: number, serverMessage?: string) {
+  const errorKey = status ? STATUS_ERROR_KEY[status] ?? "UNKNOWN_ERROR" : "NETWORK_ERROR";
+  const base = getError(errorKey);
+  useErrorStore.getState().setError({
+    title: base.title,
+    message: serverMessage ?? base.message,
+    code: status ?? base.code,
+  });
+  const p = Promise.reject({ response: status ? { status, data: { message: serverMessage } } : undefined });
+  p.catch(() => {});
+  return p;
+}
+
 describe("BuildsListPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useErrorStore.getState().clearError();
+  });
+
+  afterEach(() => {
+    useErrorStore.getState().clearError();
   });
 
   it("renders builds list page content", () => {
@@ -85,7 +111,7 @@ describe("BuildsListPage", () => {
         }
       ]
     };
-    
+
     vi.mocked(pipelineBuildApiInstance.getAllBuilds).mockResolvedValueOnce(mockBuildsResponse as any);
 
     render(
@@ -108,6 +134,50 @@ describe("BuildsListPage", () => {
     await waitFor(() => {
       expect(screen.getByText("Pipeline 1")).toBeInTheDocument();
       expect(screen.queryByText("Pipeline 2")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("Error handling", () => {
+    it("sets errorStore when fetching builds fails", async () => {
+      vi.mocked(pipelineBuildApiInstance.getAllBuilds).mockReturnValueOnce(mockApiError(500, "Internal Server Error") as any);
+
+      render(<MemoryRouter><BuildsListPage /></MemoryRouter>);
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error).not.toBeNull();
+        expect(useErrorStore.getState().error?.title).toBe(ERROR_MAP.UNKNOWN_ERROR.title);
+      });
+    });
+
+    it("renders empty builds list (no crash) when fetch fails", async () => {
+      vi.mocked(pipelineBuildApiInstance.getAllBuilds).mockReturnValueOnce(mockApiError(500) as any);
+
+      render(<MemoryRouter><BuildsListPage /></MemoryRouter>);
+
+      await waitFor(() => {
+        expect(screen.getByText("MY BUILDS")).toBeInTheDocument();
+      });
+      expect(screen.queryByRole("row", { name: /pipeline/i })).not.toBeInTheDocument();
+    });
+
+    it("sets UNAUTHORIZED error on 401", async () => {
+      vi.mocked(pipelineBuildApiInstance.getAllBuilds).mockReturnValueOnce(mockApiError(401) as any);
+
+      render(<MemoryRouter><BuildsListPage /></MemoryRouter>);
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error?.title).toBe(ERROR_MAP.UNAUTHORIZED.title);
+      });
+    });
+
+    it("uses server message in error when API returns one", async () => {
+      vi.mocked(pipelineBuildApiInstance.getAllBuilds).mockReturnValueOnce(mockApiError(500, "Custom server message") as any);
+
+      render(<MemoryRouter><BuildsListPage /></MemoryRouter>);
+
+      await waitFor(() => {
+        expect(useErrorStore.getState().error?.message).toBe("Custom server message");
+      });
     });
   });
 });

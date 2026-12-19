@@ -38,6 +38,7 @@ export default defineConfig({
     globals: true,
     setupFiles: [resolve(ROOT, 'test/setup.ts')],
     unstubEnvs: true,
+    env: { VITE_IDP: 'mock' },
     include: ['test/**/*.test.{ts,tsx}', 'test/**/*.spec.{ts,tsx}'],
     exclude: ['test/pages/loginPage.test.tsx', 'test/pages/registrationPage.test.tsx'], // TODO: Temporary exclusion as it's coming from IDP now
     coverage: {

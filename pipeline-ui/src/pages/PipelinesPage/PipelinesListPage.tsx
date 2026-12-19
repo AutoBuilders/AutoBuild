@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { SearchBar } from "../../components/common/searchBar";
 import { Button } from "../../components/ui/button";
 import { pipelineApiInstance } from "../../services/pipelines.api";
-import type {Pipeline} from '../../gen/api';
+import type { Pipeline } from '../../gen/api';
 import NavBar from "../../components/common/navBar";
 import { useNavigate } from "react-router-dom";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "../../components/ui/table";
 import Breadcrumb from "../../components/common/breadcrumb";
+import { ERROR_MAP } from "../../lib/error";
 
 /**
  * This page includes the Pipelines List page.
@@ -14,28 +15,25 @@ import Breadcrumb from "../../components/common/breadcrumb";
  */
 
 export default function PipelinePage() {
-  const [search, setSearch] = useState("");
 
+  const [search, setSearch] = useState("");
   const [data, setData] = useState<Pipeline[]>([]);
 
   const filtered = data.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase()),
   );
-  
+
   const navigate = useNavigate();
 
-  // TODO: check call is happening twice
   useEffect(() => {
     async function fetchData() {
-      const {status, data} = await pipelineApiInstance.getAllPipelines();
-
-      if (status != 200) {
-        console.log("obtained status: ", 200); //TODO: error popup
-        return;
+      try {
+        const { data } = await pipelineApiInstance.getAllPipelines();
+        setData(data);
+      } catch (err) {
+        // error handled by axios interceptor but log the error for debugging purposes
+        console.error("[ERROR]:", ERROR_MAP.ERROR_FETCH_PIPELINES.title, err);
       }
-
-      const pipelines = data;
-      setData(pipelines);
     }
     fetchData();
   }, []);
@@ -54,7 +52,7 @@ export default function PipelinePage() {
           <h3 className="text-md font-light text-left">Manage your CI/CD Pipelines</h3>
 
           <div className="flex justify-between items-center mt-10">
-            <SearchBar page = "pipelines" value={search} onChange={setSearch} />
+            <SearchBar page="pipelines" value={search} onChange={setSearch} />
 
             <Button
               variant="outline"
@@ -77,6 +75,7 @@ export default function PipelinePage() {
               <TableBody>
                 {filtered.map((p) => (
                   <TableRow
+                    key={p.id}
                     onClick={() => {
                       navigate(`/pipelines/${p.id}`);
                     }}
