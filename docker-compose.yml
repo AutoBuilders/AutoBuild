@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
 
 volumes:
-  mysql_data:
   pipeline_scripts:
   pipeline_build_logs:
 
@@ -9,58 +8,8 @@ networks:
   app:
 
 services:
-  mysql-db:
-    image: mysql:8.0
-    container_name: mysql-db
-    environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-      MYSQL_DATABASE: pipeline
-      MYSQL_USER: ${DB_USERNAME}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-    ports:
-      - "3306:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
-    networks:
-      - app
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-  auth-service:
-    image: quay.io/keycloak/keycloak:26.2.5
-    container_name: auth-service
-    environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-      KC_DB: ${DB}
-      KC_DB_URL: ${DB_URL}
-      KC_DB_USERNAME: ${DB_USERNAME}
-      KC_DB_PASSWORD: ${DB_PASSWORD}
-      KC_HOSTNAME: http://localhost:8180
-      KC_HOSTNAME_STRICT: false
-      KC_HEALTH_ENABLED: true
-
-      KC_LOG_CONSOLE_FORMAT: "%d{yyyy-MM-dd HH:mm:ss} [%t] %-5p %c trace_id=%X{traceId} span_id=%X{spanId} - %s%e%n"
-    ports:
-      - "8180:8080"
-    command: start-dev --import-realm
-    healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\": \"UP\"' <&3"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 20s
-    volumes:
-      - ./keycloak-realm.json:/opt/keycloak/data/import/realm.json
-    networks:
-      - app
-    depends_on:
-      mysql-db:
-        condition: service_healthy
   flagd:
-    image: ghcr.io/open-feature/flagd:latest
+    image: ghcr.io/open-feature/flagd:latest #TODO: pin to specific version
     container_name: flagd
     command: start --uri file:./etc/flagd/feature-flags.json
     volumes:
@@ -70,12 +19,8 @@ services:
     networks:
       - app
     healthcheck:
-      disable: true
+      disable: true #TODO: include a health check command
   pipeline-app:
-    build:
-      context: .
-      dockerfile: pipeline/Dockerfile
-      target: dev
     image: pipeline-app
     container_name: pipeline-app
     environment:
@@ -87,6 +32,8 @@ services:
       AUTH_PORT: 8080
       OTEL_SERVICE_NAME: pipeline-app
       FEATURE_PROVIDER_URI: http://flagd:8016
+
+      OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-true}
     ports:
       - "8080:8080"
     healthcheck:
@@ -109,15 +56,6 @@ services:
       flagd:
         condition: service_started
   pipeline-ui:
-    build:
-      context: .
-      dockerfile: pipeline-ui/Dockerfile
-      args:
-        VITE_API_BASE_URL: http://localhost:8080/api/v1
-        VITE_IDP: keycloak
-        VITE_KC_URL: http://localhost:8180
-        VITE_KC_REALM: SpringBootRealm
-        VITE_KC_CLIENTID: pipeline-app
     image: pipeline-ui
     ports:
       - "3000:3000"
