@@ -1,7 +1,7 @@
 #
 # Monitoring build stage
 #
-FROM maven:3.9.6-eclipse-temurin-17 AS build
+FROM maven:3.10.3-eclipse-temurin-17 AS build
 WORKDIR /home/app
 COPY pipeline/pom.xml .
 COPY pipeline/src ./src
