@@ -2,10 +2,9 @@ test --test_env=WORKSPACE_DIR
 test --test_env=PATH
 test --test_env=JAVA_HOME
 
-# Needed for local Maven/npm genrules (pipeline_jars, generate-openapi)
+# Needed for local Maven/npm genrules (generate-openapi)
 build --action_env=PATH
 build --action_env=JAVA_HOME
-build --action_env=HOME
 
 # Named config used by CI: bazel build --config=openapi //pipeline:generate-openapi
 build:openapi --action_env=PATH

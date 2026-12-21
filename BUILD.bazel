@@ -2,5 +2,5 @@ load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 
 sh_binary(
     name = "docker-compose",
-    srcs = ["docker.sh"],
+    srcs = ["docker-compose.sh"],
 )
