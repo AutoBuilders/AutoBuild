@@ -28,8 +28,11 @@ services:
       DB_URL: ${DB_URL}
       DB_USER: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
-      AUTH_HOST: auth-service
-      AUTH_PORT: 8080
+      # AUTH_HOST: auth-service
+      # AUTH_PORT: 8080
+
+      AUTH_ISSUER_URI: http://auth-service:8080/realms/SpringBootRealm
+      AUTH_JWK_SET_URI: http://auth-service:8080/realms/SpringBootRealm/protocol/openid-connect/certs
       OTEL_SERVICE_NAME: pipeline-app
       FEATURE_PROVIDER_URI: http://flagd:8016
 
@@ -63,4 +66,41 @@ services:
       - app
     depends_on:
       pipeline-app:
+        condition: service_healthy
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+    container_name: oauth2-proxy
+    ports:
+      - "4180:4180"
+    environment:
+      # --- Core Proxy & Routing ---
+      OAUTH2_PROXY_HTTP_ADDRESS: "0.0.0.0:4180"
+      OAUTH2_PROXY_UPSTREAMS: "http://pipeline-app:8080/"
+      OAUTH2_PROXY_REDIRECT_URL: "http://localhost:4180/oauth2/callback"
+      OAUTH2_PROXY_REVERSE_PROXY: "true"
+
+      # --- OIDC / Keycloak Provider ---
+      OAUTH2_PROXY_PROVIDER: "oidc"
+      OAUTH2_PROXY_OIDC_ISSUER_URL: "http://auth-service:8080/realms/SpringBootRealm"
+      OAUTH2_PROXY_CLIENT_ID: "oauth2-proxy"
+      OAUTH2_PROXY_CLIENT_SECRET: "b2F1dGgyLXByb3h5LWNsaWVudC1zZWNyZXQK"
+      OAUTH2_PROXY_EMAIL_DOMAINS: "*"
+
+      # --- Session & Cookies (Local HTTP) ---
+      OAUTH2_PROXY_COOKIE_SECRET: "OQINaROshtE9TcZkNAm-5Zs2Pv3xaWytBmc5W7sPX7w="
+      OAUTH2_PROXY_COOKIE_SECURE: "false" # Set to true in production over HTTPS
+
+      # --- Header Forwarding to Upstream ---
+      OAUTH2_PROXY_PASS_USER_HEADERS: "true"      # X-Forwarded-User, Email, Preferred-Username
+      OAUTH2_PROXY_PASS_ACCESS_TOKEN: "true"      # X-Forwarded-Access-Token
+      OAUTH2_PROXY_PASS_AUTHORIZATION_HEADER: "true" # Authorization: Bearer <ID_TOKEN>
+      OAUTH2_PROXY_SET_XAUTHREQUEST: "true"       # X-Auth-Request-* headers
+    networks:
+      - app
+    depends_on:
+      # pipeline-ui:
+      #   condition: service_healthy
+      pipeline-app:
+        condition: service_healthy
+      auth-service:
         condition: service_healthy

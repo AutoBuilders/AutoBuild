@@ -12,8 +12,7 @@ variables:
     value: pipeline-app
   - name: username
     value: testuser
-  - name: password
-    value: testpass
-    secret: true
+  - secret: true
+    name: password
   - name: access_token
     value: ""

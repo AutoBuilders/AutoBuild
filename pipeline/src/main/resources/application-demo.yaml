@@ -17,8 +17,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://${AUTH_HOST}:${AUTH_PORT}/realms/SpringBootRealm
-          jwk-set-uri: http://${AUTH_HOST}:${AUTH_PORT}/realms/SpringBootRealm/protocol/openid-connect/certs
+          issuer-uri: ${AUTH_ISSUER_URI:}
+          jwk-set-uri: ${AUTH_JWK_SET_URI:}
 
 feature-flags:
   provider:
