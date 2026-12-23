@@ -6,7 +6,7 @@ load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 _SRCS = glob(
     ["src/**", "pom.xml", "checkstyle.xml", "maven-settings.xml"],
     exclude = ["target/**"],
-) + ["//apis/protobuf:protobuf_files"]
+) + ["//apis/protobuf:protobuf_files", ".mvn/wrapper/maven-wrapper.properties"]
 
 # TODO: Rename to run only unit tests (mvn test) once integration tests are separated
 # (rename SecurityConfigTest.java -> SecurityConfigIT.java + add Failsafe plugin to pom.xml).
@@ -44,3 +44,4 @@ genrule(
     local = True,
     tags = ["manual"],
 )
+
