@@ -45,13 +45,3 @@ genrule(
     tags = ["manual"],
 )
 
-# Builds and loads the pipeline image into the local container daemon using
-# the existing Dockerfile (monitoring stage) as the single source of truth.
-# Run with: bazel run //pipeline:pipeline_load
-sh_binary(
-    name = "pipeline_load",
-    srcs = ["run_docker_build.sh"],
-    data = _SRCS + ["Dockerfile"],
-    tags = ["local"],
-)
-

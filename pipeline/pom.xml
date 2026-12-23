@@ -29,7 +29,6 @@
 	<properties>
 		<java.version>17</java.version>
     <protobuf.version>4.29.3</protobuf.version>
-		<build.dir>target</build.dir>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -178,7 +177,6 @@
 	</dependencies>
 
 	<build>
-		<directory>${project.basedir}/${build.dir}</directory>
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

@@ -1,8 +1,41 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# BUILD_WORKSPACE_DIRECTORY is injected by Bazel for 'bazel run' targets — it is the workspace root.
 cd "$BUILD_WORKSPACE_DIRECTORY"
 
-case "${1:-}" in
+# Usage: bazel run //:docker-compose -- {up|up-build|down|fresh} [monitoring] [monitoring-integration]
+#
+# The main app stack (docker-compose.yml) is always included.
+# Pass additional stack names to layer in extra Compose files:
+#   monitoring             → monitoring/docker-compose-monitoring.yml
+#   monitoring-integration → monitoring/docker-compose-monitoring-integration.yml
+#
+# Examples:
+#   bazel run //:docker-compose -- up
+#   bazel run //:docker-compose -- up-build monitoring
+#   bazel run //:docker-compose -- fresh monitoring monitoring-integration
+
+COMMAND="${1:-}"
+shift || true
+
+COMPOSE_FILE="docker-compose.yml"
+for stack in "$@"; do
+  case "$stack" in
+    monitoring)
+      COMPOSE_FILE="${COMPOSE_FILE}:monitoring/docker-compose-monitoring.yml"
+      ;;
+    monitoring-integration)
+      COMPOSE_FILE="${COMPOSE_FILE}:monitoring/docker-compose-monitoring-integration.yml"
+      ;;
+    *)
+      echo "Unknown stack: $stack. Available: monitoring, monitoring-integration"
+      exit 1
+      ;;
+  esac
+done
+export COMPOSE_FILE
+
+case "$COMMAND" in
   up)
     docker compose --env-file .env.local up -d
     ;;
@@ -15,40 +48,9 @@ case "${1:-}" in
   fresh)
     docker compose down -v
     ;;
-  up-monitoring)
-    MONITORING_STACK_DIR="${MONITORING_STACK_DIR:-./monitoring}" \
-    docker compose --env-file .env.local \
-      -f docker-compose.yml \
-      -f monitoring/docker-compose-monitoring.yml \
-      -f monitoring/docker-compose-monitoring-integration.yml \
-      up -d
-    ;;
-  up-monitoring-build)
-    MONITORING_STACK_DIR="${MONITORING_STACK_DIR:-./monitoring}" \
-    docker compose --env-file .env.local \
-      -f docker-compose.yml \
-      -f monitoring/docker-compose-monitoring.yml \
-      -f monitoring/docker-compose-monitoring-integration.yml \
-      up -d --build --wait
-    ;;
-  down-monitoring)
-    MONITORING_STACK_DIR="${MONITORING_STACK_DIR:-./monitoring}" \
-    docker compose \
-      -f docker-compose.yml \
-      -f monitoring/docker-compose-monitoring.yml \
-      -f monitoring/docker-compose-monitoring-integration.yml \
-      down
-    ;;
-  fresh-monitoring)
-    MONITORING_STACK_DIR="${MONITORING_STACK_DIR:-./monitoring}" \
-    docker compose \
-      -f docker-compose.yml \
-      -f monitoring/docker-compose-monitoring.yml \
-      -f monitoring/docker-compose-monitoring-integration.yml \
-      down -v
-    ;;
   *)
-    echo "Usage: bazel run //:docker-compose -- {up|up-build|down|fresh|up-monitoring|up-monitoring-build|down-monitoring|fresh-monitoring}"
+    echo "Usage: bazel run //:docker-compose -- {up|up-build|down|fresh} [monitoring] [monitoring-integration]"
     exit 1
     ;;
 esac
+
